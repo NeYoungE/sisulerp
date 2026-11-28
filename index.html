@@ -1,0 +1,12 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시설ERP 시험판</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0F766E">
+<style>body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;margin:0;background:#F5F6F8;color:#111827}header{background:#fff;border-bottom:1px solid #E5E7EB;padding:16px}header b{font-size:17px}main{padding:16px;max-width:560px;margin:0 auto}.card{background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:16px;margin-bottom:12px}.mt{color:#6B7280;font-size:13px;margin-top:4px}button{width:100%;min-height:48px;border:0;border-radius:12px;background:#0F766E;color:#fff;font-size:15px;font-weight:600}table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td{padding:8px 0;border-bottom:1px solid #E5E7EB}td:last-child{text-align:right;font-weight:600}</style></head>
+<body><header><b>시설ERP 시험판</b><div class="mt">화면은 무료 호스팅, 자료는 구글 스크립트</div></header><main>
+<div class="card"><b>1. 화면이 뜬 시간</b><div class="mt" id="t1">재는 중</div></div>
+<div class="card"><b>2. 구글 스크립트 연결</b><div class="mt">버튼을 누르면 서버를 5번 불러서 걸린 시간을 재요</div><table id="tb"></table><button id="go" style="margin-top:12px">연결 시험하기</button></div>
+<div class="card"><b>3. 확인할 것</b><div class="mt">위에 구글 경고 띠가 없는지, 주소가 script.google.com이 아닌지 봐 주세요. 홈 화면에 추가하면 앱처럼 열려요.</div></div>
+</main><script>
+var API='https://script.google.com/macros/s/AKfycbw4wrU0QktSVnC4djqV1owYoa-l76mg2p8fHHqKec1LiZ5Dk1OMN7H0Qy8RSUQULaPzIQ/exec';
+addEventListener('load',function(){var n=performance.getEntriesByType('navigation')[0];document.getElementById('t1').textContent=(n?Math.round(n.loadEventStart||performance.now()):Math.round(performance.now()))+'ms'+(navigator.serviceWorker&&navigator.serviceWorker.controller?' (폰에 저장된 화면)':' (첫 방문)')});
+document.getElementById('go').onclick=async function(){var tb=document.getElementById('tb');tb.innerHTML='';this.disabled=true;for(var i=1;i<=5;i++){var t=performance.now(),r='';try{var x=await fetch(API,{redirect:'follow'});var j=await x.json();r=Math.round(performance.now()-t)+'ms';}catch(e){r='실패: '+e.message}tb.insertAdjacentHTML('beforeend','<tr><td>'+i+'번째</td><td>'+r+'</td></tr>')}this.disabled=false};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
