@@ -1,0 +1,15 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"><link rel="stylesheet" href="page.css?v=4bdcdfea60"><title>시설ERP 내 자료 지우는 방법</title></head><body>
+<header><b>내 자료 지우기</b><a href="./">앱으로</a></header><main>
+<h1>내 자료 지우는 방법 · 연결 끊기</h1><p class="m" style="margin:0 4px 12px">시설ERP의 업무 자료는 개발자 서버가 아니라 현장을 만든 사람의 구글 계정에 있어요. 그래서 아래 순서대로 내가 직접 지울 수 있어요.</p>
+<section><h2>1. 자동 작업 멈추기</h2><ol><li>구글 드라이브에서 설치할 때 복사한 시트(이름 예: ‘시설ERP 설치’의 사본)를 PC에서 열어요.</li><li>메뉴 확장 프로그램 › Apps Script를 열고, 왼쪽 시계 모양(트리거)에서 모든 트리거를 지워요.</li></ol><p class="m">트리거를 먼저 지우면 지우는 동안 알림 메일이나 자동 정리가 다시 돌지 않아요.</p></section>
+<section><h2>2. 드라이브에서 지울 것</h2><table><tr><th>폴더</th><td><code>시설자동화_출력</code> (설정에서 이름을 바꿨다면 그 이름) — 업무일지·민원·사진·문서·백업이 모두 이 안에 있어요.</td></tr>
+<tr><th>시트</th><td>위 폴더 안의 <code>시설 자동화 컨트롤패널</code>, <code>업무일지 자동DB</code>, <code>우리 현장 공용 민원</code>, <code>알아둘 것</code></td></tr>
+<tr><th>설치한 시트</th><td>복사한 설치용 시트. 이 시트 안에 앱 프로그램(스크립트)이 들어 있어서, 지우면 프로그램도 같이 지워져요.</td></tr>
+<tr><th>앱이 저장한 파일</th><td>안드로이드 앱에서 ‘각자 드라이브에 저장’을 썼다면 그 사람 드라이브의 <code>시설ERP 사진</code>, <code>시설ERP 기록</code> 폴더</td></tr>
+<tr><th>캘린더</th><td>구글 캘린더의 <code>(현장 이름) 공용일정</code> — 캘린더 설정 › 이 캘린더 삭제</td></tr></table>
+<p>지운 뒤 드라이브 휴지통을 비우면 완전히 지워져요.</p></section>
+<section><h2>3. 구글 계정 연결 끊기</h2><ol><li><span class="mono">myaccount.google.com/connections</span> (구글 계정 › 보안 › 타사 앱 및 서비스)을 열어요.</li><li>설치할 때 허용한 내 사본 이름(예: ‘시설ERP 설치’)을 골라요.</li><li>‘연결 끊기’ 또는 ‘액세스 권한 삭제’를 눌러요.</li></ol><p class="m">안드로이드 앱에서 드라이브 사진 저장을 허용했다면 같은 화면에 ‘시설ERP’가 따로 보여요. 그것도 끊어 주세요.</p></section>
+<section><h2>4. 폰에서 지울 것</h2><ul><li>앱 설정 끝의 ‘연결 정보 지우기’ — 이 폰에 저장된 주소와 열쇠, 저장해 둔 화면 자료를 지워요.</li><li>폰의 다운로드 › <code>시설ERP</code> 폴더에 받은 문서가 있다면 지워요.</li><li>앱을 지우면 앱이 폰에 저장한 것도 함께 지워져요.</li></ul></section>
+<section><h2>5. 직원(팀원)이라면</h2><p>직원의 업무 자료는 현장 관리자의 구글 계정에 있어요. 내 기록을 지워 달라고 현장 관리자에게 요청해 주세요. 관리자가 팀에서 내보내면 내 링크는 바로 끊겨요.</p></section>
+<section><h2>6. 개발자 쪽 기록</h2><p>개발자가 받는 것은 문의 내용, 하루 한 번 상태 보고(현장 무작위 번호·버전·오류 이름), 구독 확인 기록뿐이에요. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>에 있어요. 이 기록을 지우려면 <a href="help.html#ask">문의하기</a>로 현장 번호(설정 › 개발자에게 문의 화면에 표시)를 알려 주세요. 확인 후 지체 없이 지우고 결과를 알려 드려요. 단, 법에 따라 보관해야 하는 결제 기록은 그 기간 동안 보관해요.</p></section>
+</main></body></html>
