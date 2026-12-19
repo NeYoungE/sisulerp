@@ -1,0 +1,133 @@
+
+function aiE(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function aiSheet(h) { (typeof phSheet === 'function' ? phSheet : mOpen)(h); }
+function aiCss() {
+  if (document.getElementById('ai-css')) return; var s = document.createElement('style'); s.id = 'ai-css';
+  s.textContent = '.ai-h{font-size:17px;font-weight:700;color:var(--tx)}.ai-s{font-size:12.5px;color:var(--mu,#535d6b);margin-top:4px;line-height:1.5}.ai-sec{font-size:15px;font-weight:700;margin:24px 0 8px;color:var(--tx)}' +
+    '.ai-box{border:1px solid var(--ln);border-radius:12px;padding:12px;margin-top:8px;font-size:14px;line-height:1.5;color:var(--tx)}.ai-box.w{border-color:rgba(146,64,14,.45);background:rgba(217,119,6,.08)}.ai-box.r{border-color:rgba(185,28,28,.4);background:rgba(185,28,28,.06)}' +
+    '.ai-row{display:flex;align-items:center;gap:8px;min-height:44px;flex-wrap:wrap}.ai-row label{font-size:14px;color:var(--tx)}.ai-row select,.ai-row input[type=number],.ai-row input[type=text],.ai-row input[type=password]{min-height:44px;border:1px solid var(--ln);border-radius:12px;padding:0 12px;background:var(--card);color:var(--tx);font:inherit;max-width:100%}' +
+    '.ai-ck{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;flex:none}.ai-ck input{width:22px;height:22px;accent-color:#0F766E}' +
+    '.ai-t{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.ai-t th{font-size:12.5px;color:var(--mu,#535d6b);font-weight:600;text-align:left;padding:8px 4px;border-bottom:1px solid var(--ln)}.ai-t td{padding:6px 4px;border-bottom:1px solid var(--ln);vertical-align:middle;color:var(--tx)}.ai-t .n{font-weight:600}.ai-t .d{font-size:12.5px;color:var(--mu,#535d6b)}.ai-t select{min-height:44px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;padding:0 8px}' +
+    '.ai-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.ai-scroll .ai-t{min-width:600px}.ai-ft{display:flex;gap:8px;margin-top:24px}.ai-ft button{flex:1;min-height:48px}.ai-a{color:#0B5D57;font-weight:600}' +
+    '.ai-f{border-top:1px solid var(--ln);padding:12px 0;display:flex;gap:12px;align-items:flex-start}.ai-f:first-of-type{border-top:0}.ai-f .w{font-size:12.5px;color:var(--mu,#535d6b)}.ai-f .ai-fm{font-size:14px;color:var(--tx);margin-top:2px}.ai-src{flex:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(100,116,139,.14);color:#3F4855}.ai-src.ai{background:rgba(15,118,110,.12);color:#0B5D57}.ai-f > button{margin-left:auto;flex:none}' +
+    '.ai-strip{min-height:44px;margin-top:8px}.ai-strip button{width:100%;min-height:44px;border:1px solid var(--ln)!important;border-radius:12px!important;background:var(--card)!important;color:var(--tx)!important;box-shadow:none!important;text-align:left;padding:0 12px!important;font-size:14px!important;font-weight:600}' +
+    '@media (prefers-color-scheme:dark){.ai-a{color:#5EEAD4}.ai-src{color:#CBD5E1}.ai-src.ai{color:#5EEAD4}}';
+  document.head.appendChild(s);
+}
+
+
+function aiAskSend(a, p, ok) {
+  aiCss(); aiRun('datAiPrep', { act: a, p: p || {} }, function (x) {
+    if (!x.need) return run(a, p, ok); var i = x.info;
+    aiSheet('<div class="ai-h">AI로 보낼까요?</div><div class="ai-box"><div><b>' + aiE(i.name) + '</b> · ' + aiE(i.tierName) + '</div><div class="ai-s">보낼 양: ' + (i.lines ? '기록 ' + i.lines + '줄 · ' : '') + '약 ' + i.chars + '자' + (i.img ? ' · 사진 ' + i.img + '장' : '') + '</div><div class="ai-s">오늘 내 사용 ' + i.me.n + ' / ' + i.me.cap + '번 · 현장 ' + i.site.n + ' / ' + i.site.cap + '번</div></div>' +
+      '<div class="ai-s">요금은 연결한 AI 계정으로 청구돼요. 전화번호·이름·메일은 가리고 보내요.</div>' +
+      (i.canSkip ? '<div class="ai-row"><label class="ai-ck"><input type="checkbox" id="ai-skip"></label><label for="ai-skip">이 기능은 오늘 다시 묻지 않기</label></div>' : '') +
+      '<div class="ai-ft"><button type="button" class="m" onclick="try{phClose()}catch(e){}">취소</button><button type="button" class="b" id="ai-go">보내기</button></div>');
+    var go = document.getElementById('ai-go'); if (go) { go.focus(); go.onclick = function () { var sk = !!(document.getElementById('ai-skip') || {}).checked; go.disabled = true;
+      var send = function (tk) { try { phClose(); } catch (e) {} run(a, Object.assign({}, p || {}, { _aitk: tk }), ok); };
+      if (sk) aiRun('datAiPrep', { act: a, p: p || {}, skipToday: 1 }, function (y) { send(y.token); }); else send(x.token); }; }
+  });
+}
+function aiAck(cb) {
+  aiCss(); var pv = (AIS.r && AIS.r.provs) || [], cur = AIS.r && AIS.r.prov, P = pv.filter(function (x) { return x.id === cur; })[0];
+  aiSheet('<div class="ai-h">AI 요금 안내</div><div class="ai-box">AI 사용 요금은 연결한 AI 계정의 주인에게 청구돼요. 시설ERP(개발자)는 그 요금을 받거나 부담하지 않아요.</div><div class="ai-box">AI 결과는 초안이고, 확인 책임은 쓰는 사람에게 있어요.</div>' +
+    '<div class="ai-box w">시설ERP의 한도는 도움일 뿐 보장이 아니에요. AI 회사 쪽에서 사용 한도를 꼭 설정해 주세요. 시설ERP 전용 키를 따로 만들고 그 키에 한도를 거는 걸 권해요.' + (P ? ' <a class="ai-a" href="' + aiE(P.limit) + '" target="_blank" rel="noopener">' + aiE(P.name) + ' 사용 한도 설정</a> [확인 필요]' : '') + '</div>' +
+    '<div class="ai-row"><label class="ai-ck"><input type="checkbox" id="ai-ack1"></label><label for="ai-ack1">요금 안내를 읽었어요</label></div><div class="ai-row"><label class="ai-ck"><input type="checkbox" id="ai-ack2"></label><label for="ai-ack2">AI 회사 쪽에서 사용 한도를 설정했어요 (권장)</label></div>' +
+    '<div class="ai-ft"><button type="button" class="m" onclick="try{phClose()}catch(e){}">취소</button><button type="button" class="b" id="ai-ackgo">확인했어요</button></div>');
+  document.getElementById('ai-ackgo').onclick = function () { if (!document.getElementById('ai-ack1').checked) { toast('요금 안내를 읽고 체크해 주세요'); return; } var l = document.getElementById('ai-ack2').checked; try { phClose(); } catch (e) {} cb(l); };
+}
+function aiOpen() { aiCss(); aiRun('datAi', {}, function (r) { AIS.r = r; aiDraw(); }); }
+var AI_TIER = { light: '가벼운', base: '기본', top: '상위' };
+function aiDraw() {
+  var r = AIS.r, h = '<div class="ai-h">AI 도움</div><div class="ai-s">AI는 확인을 도와요. 입력한 기록에서 빠진 것·맞지 않는 것을 찾아요. 기록을 고치거나 저장하지 않아요.</div>';
+  if (!r.admin) {
+    var mine = Object.keys(r.mine || {}).filter(function (k) { return r.mine[k]; });
+    h += '<div class="ai-box">' + (mine.length ? '쓸 수 있는 AI 도움 ' + mine.length + '가지가 켜져 있어요.' : '책임자가 AI 사용을 허용하면 쓸 수 있어요.') + '</div>';
+    h += '<div class="ai-row"><label class="ai-ck"><input type="checkbox" id="ai-oo" onchange="aiRun(\'datAiOptOut\',{out:this.checked},function(){toast(\'저장했어요\')})"></label><label for="ai-oo">내가 쓴 일지·업무공유 글은 AI로 보내지 않기</label></div>';
+    h += '<div class="ai-s">폰에 내장된 AI는 지원 기기가 늘어나면 추후 추가될 수 있어요.</div>';
+    return aiSheet(h);
+  }
+  var c = r.cfg, u = (r.use && r.use.today) || {}, pv = r.provs.filter(function (x) { return x.id === r.prov; })[0];
+  if (r.kill) h += '<div class="ai-box r"><b>AI 도움이 멈춰 있어요</b><div class="ai-s">' + aiE(r.kill.at) + ' · ' + aiE(r.kill.why) + '</div><button type="button" class="b" style="margin-top:8px;min-height:44px" onclick="aiRun(\'datAiKill\',{},function(x){AIS.r=x;aiDraw();toast(\'다시 켰어요\')})">확인하고 다시 켜기</button></div>';
+  h += '<div class="ai-sec">1. AI 회사 연결</div>';
+  if (r.connected && r.prov !== 'local') h += '<div class="ai-box">' + aiE(pv ? pv.name : r.prov) + ' · 키 끝 ' + aiE(r.tail) + (r.ack ? '<div class="ai-s">요금 안내 확인: ' + aiE(r.ack.who) + ' · ' + aiE(r.ack.at) + (r.ack.limitSet ? ' · AI 회사 쪽 한도 설정함' : ' · AI 회사 쪽 한도 설정 안 함') + '</div>' : '') + '<div class="ai-row"><button type="button" class="m" onclick="aiKeyForm()">키 바꾸기</button><button type="button" class="m" onclick="aiKeyDel()">키 지우기</button>' + (pv ? '<a class="ai-a" href="' + aiE(pv.price) + '" target="_blank" rel="noopener">요금 안내</a>' : '') + '</div></div>';
+  else h += '<div class="ai-box">연결된 AI가 없어요. 현장이 가진 AI 계정의 키를 넣어요. 개발자는 요금을 내지도 받지도 않아요.<div class="ai-row"><button type="button" class="m" onclick="aiKeyForm()">AI 연결하기</button></div></div>';
+  if (r.ent) h += '<div class="ai-box"><b>로컬 AI (이 PC)</b><div class="ai-s">자료가 PC 밖으로 나가지 않아요. 로컬 모델은 보통 클라우드 상위 모델보다 약해요(한국어·사진 읽기).</div><div class="ai-row"><input type="text" id="ai-lu" value="http://localhost:11434" aria-label="로컬 AI 주소" style="flex:1"><button type="button" class="m" onclick="aiLocal(1)">확인</button></div><div id="ai-lst" class="ai-s"></div>' + ['light', 'base', 'top', 'vision'].map(function (t) { return '<div class="ai-row"><label style="width:64px" for="ai-lm-' + t + '">' + (t === 'vision' ? '사진' : AI_TIER[t]) + '</label><input type="text" id="ai-lm-' + t + '" list="ai-lml" style="flex:1" placeholder="' + (t === 'vision' ? '없으면 글자 읽기(OCR)로 읽어요' : '모델 이름') + '"></div>'; }).join('') + '<datalist id="ai-lml"></datalist><div class="ai-row"><button type="button" class="m" onclick="aiLocal(2)">로컬 모델 저장</button></div></div>';
+  else h += '<div class="ai-s">' + aiE(r.localNote) + ' <a class="ai-a" href="#" onclick="try{plOpen(\'site\')}catch(e){};return false">단지용 보기</a></div><div class="ai-s">폰에 내장된 AI는 지원 기기가 늘어나면 추후 추가될 수 있어요.</div>';
+  var dis = !r.connected ? ' disabled' : '';
+  h += '<div class="ai-sec">2. 모델 (등급마다 하나)</div><div class="ai-s">가벼운 모델은 빠르고 싸요. 상위 모델은 똑똑하지만 느리고 비싸요. 저장할 때 짧은 시험 호출을 한 번 해요.</div>';
+  ['light', 'base', 'top'].forEach(function (t) { h += '<div class="ai-row"><label for="ai-m-' + t + '" style="width:64px">' + AI_TIER[t] + '</label><input type="text" id="ai-m-' + t + '" list="ai-ml" value="' + aiE((r.models || {})[t] || '') + '" placeholder="모델 이름" style="flex:1;min-width:140px"' + dis + '><button type="button" class="m" onclick="aiSlot(\''+EJ(t)+'\')"' + dis + '>저장</button></div>'; });
+  h += '<datalist id="ai-ml"></datalist><div class="ai-row"><button type="button" class="m" onclick="aiModels()"' + dis + '>모델 목록 불러오기</button><span class="ai-s" id="ai-ml-s"></span></div>';
+  h += '<div class="ai-sec">3. 켜기</div><div class="ai-row"><label class="ai-ck"><input type="checkbox" id="ai-on"' + (c.on ? ' checked' : '') + dis + '></label><label for="ai-on">AI 도움 켜기</label></div>';
+  h += '<div class="ai-row"><label for="ai-pre">등급 묶음</label><select id="ai-pre">' + Object.keys(r.presets).map(function (k) { return '<option value="' + k + '"' + (c.preset === k ? ' selected' : '') + '>' + aiE(r.presets[k]) + '</option>'; }).join('') + '</select></div>';
+  h += '<div class="ai-row"><label class="ai-ck"><input type="checkbox" id="ai-imp"></label><label for="ai-imp">중요한 작업에 상위 모델 쓰기</label></div><div class="ai-row"><label class="ai-ck"><input type="checkbox" id="ai-gen"></label><label for="ai-gen">일반 작업에도 상위 모델 쓰기</label></div>';
+  h += '<div class="ai-sec">4. AI를 쓸 수 있는 사람</div><div class="ai-row"><select id="ai-acc" onchange="document.getElementById(\'ai-ppl\').style.display=this.value===\'people\'?\'block\':\'none\'"><option value="admin"' + (c.access === 'admin' ? ' selected' : '') + '>책임자만</option><option value="people"' + (c.access === 'people' ? ' selected' : '') + '>지정한 사람만</option><option value="all"' + (c.access === 'all' ? ' selected' : '') + '>전 직원</option></select></div>';
+  h += '<div id="ai-ppl" style="display:' + (c.access === 'people' ? 'block' : 'none') + '">' + ['관리자', '파트 담당', '직원'].map(function (ro) { return '<div class="ai-row"><label class="ai-ck"><input type="checkbox" data-role="' + ro + '"' + (c.roles.indexOf(ro) >= 0 ? ' checked' : '') + '></label><label>' + ro + ' 모두</label></div>'; }).join('') + r.members.map(function (m) { return '<div class="ai-row"><label class="ai-ck"><input type="checkbox" data-ppl="' + aiE(m.name) + '"' + (c.people.indexOf(m.name) >= 0 ? ' checked' : '') + '></label><label>' + aiE(m.name) + ' <span class="ai-s">' + aiE(m.role) + '</span></label></div>'; }).join('') + '</div>';
+  h += '<div class="ai-s">전 직원으로 바꾸면 직원 수만큼 호출이 늘어나요. 요금은 연결한 AI 계정으로 청구돼요.</div>';
+  h += '<div class="ai-sec">5. 보내기 전에 묻기</div><div class="ai-row"><label class="ai-ck"><input type="checkbox" id="ai-ask"' + (c.ask.on ? ' checked' : '') + '></label><label for="ai-ask">AI를 쓸 때마다 묻기</label></div>' +
+    ['light', 'base', 'top'].map(function (t) { return '<div class="ai-row"><label class="ai-ck"><input type="checkbox" data-askt="' + t + '"' + (c.ask.tier[t] ? ' checked' : '') + '></label><label>' + AI_TIER[t] + ' 모델은 묻기</label></div>'; }).join('') +
+    '<div class="ai-row"><label class="ai-ck"><input type="checkbox" id="ai-skp"' + (c.ask.skip ? ' checked' : '') + '></label><label for="ai-skp">사람마다 "오늘 다시 묻지 않기" 허용</label></div>';
+  h += '<div class="ai-sec">6. 하루 한도 (무제한은 없어요)</div>' + [['siteDay', '현장 하루'], ['personDay', '한 사람 하루'], ['topDay', '상위 모델 하루'], ['autoDay', '자동 제안 하루']].map(function (x) { return '<div class="ai-row"><label for="ai-c-' + x[0] + '" style="flex:1">' + x[1] + ' (최대 ' + r.maxset[x[0]] + ')</label><input type="number" min="1" max="' + r.maxset[x[0]] + '" id="ai-c-' + x[0] + '" value="' + c.caps[x[0]] + '" style="width:96px"></div>'; }).join('') +
+    '<div class="ai-s">고정 천장: 1분 ' + r.hard.perMin + '번 · 하루 ' + r.hard.perDay + '번 · 한 번 실행에 ' + r.hard.perExec + '번 · 답 ' + r.hard.outTok + '토큰. 설정으로 넘을 수 없어요.</div>';
+  h += '<div class="ai-sec">사람별 하루 한도 <span class="ai-s">비우면 기본 ' + c.caps.personDay + '번</span></div>' + ['관리자', '파트 담당', '직원'].map(function (ro) { return '<div class="ai-row"><label for="ai-rc-' + ro + '" style="flex:1">' + ro + ' 모두</label><input type="number" min="1" max="' + r.maxset.personDay + '" id="ai-rc-' + ro + '" data-rcap="' + ro + '" value="' + aiE((c.roleCap || {})[ro] || '') + '" style="width:96px"></div>'; }).join('') +
+    r.members.map(function (m) { return '<div class="ai-row"><label style="flex:1">' + aiE(m.name) + ' <span class="ai-s">' + aiE(m.role) + '</span></label><input type="number" min="1" max="' + r.maxset.personDay + '" data-pcap="' + aiE(m.name) + '" aria-label="' + aiE(m.name) + ' 하루 한도" value="' + aiE((c.personCap || {})[m.name] || '') + '" style="width:96px"></div>'; }).join('');
+  var row = function (f) { var v = c.f[f.k]; return '<tr><td><div class="n">' + aiE(f.name) + '</div><div class="d">' + aiE(f.what) + ' · 보냄: ' + aiE(f.sends) + '</div></td><td><label class="ai-ck"><input type="checkbox" data-fon="' + f.k + '"' + (v.on ? ' checked' : '') + ' aria-label="' + aiE(f.name) + ' 켜기"></label></td><td><select data-fmode="' + f.k + '" aria-label="방식">' + '<option value="btn">누를 때만</option>' + (f.auto ? '<option value="auto"' + (v.mode === 'auto' ? ' selected' : '') + '>자동으로 제안</option>' : '') + '</select></td><td><select data-ftier="' + f.k + '" aria-label="등급">' + ['light', 'base', 'top'].map(function (t) { return '<option value="' + t + '"' + (v.tier === t ? ' selected' : '') + '>' + AI_TIER[t] + '</option>'; }).join('') + '</select>' + (f.vision ? '<div class="d">사진을 읽는 모델이어야 해요</div>' : '') + '</td><td><select data-facc="' + f.k + '" aria-label="쓸 사람"><option value="">기본</option><option value="admin"' + (v.access === 'admin' ? ' selected' : '') + '>책임자만</option><option value="people"' + (v.access === 'people' ? ' selected' : '') + '>지정</option><option value="all"' + (v.access === 'all' ? ' selected' : '') + '>전 직원</option></select>' + (r.local ? '<select data-fsrc="' + f.k + '" aria-label="어디서"><option value="local">로컬만</option><option value="cloud"' + (v.src === 'cloud' ? ' selected' : '') + '>클라우드</option></select>' : '') + '</td></tr>'; };
+  var head = '<thead><tr><th>기능</th><th>켜기</th><th>방식</th><th>등급</th><th>쓸 사람</th></tr></thead>';
+  h += '<div class="ai-sec">7. 확인·검증 <span class="ai-s">AI를 켜면 기본으로 켜져요</span></div><div class="ai-scroll"><table class="ai-t">' + head + '<tbody>' + r.feats.filter(function (f) { return f.grp === 'chk'; }).map(row).join('') + '</tbody></table></div>';
+  h += '<div class="ai-sec">8. 초안·제안 <span class="ai-s">기본은 꺼져 있어요</span></div><div class="ai-scroll"><table class="ai-t">' + head + '<tbody>' + r.feats.filter(function (f) { return f.grp === 'draft'; }).map(row).join('') + '</tbody></table></div>';
+  var by = u.by || {}, top = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).slice(0, 5), mo = (r.use && r.use.month) || {};
+  h += '<div class="ai-sec">9. 오늘 사용량</div><div class="ai-box">현장 ' + (u.n || 0) + ' / ' + c.caps.siteDay + '번 · 대략 ' + (u.tok || 0) + '토큰 (예상치) · 이번 달 ' + (mo.n || 0) + '번<div class="ai-s">등급별: ' + ['light', 'base', 'top'].map(function (t) { return AI_TIER[t] + ' ' + ((u.tier || {})[t] || 0); }).join(' · ') + '</div>' + (top.length ? '<div class="ai-s">많이 쓴 사람: ' + top.map(function (n) { return aiE(n) + ' ' + by[n]; }).join(' · ') + '</div>' : '') + (Object.keys(u.cap || {}).length ? '<div class="ai-s">한도에 걸린 사람: ' + Object.keys(u.cap).map(function (n) { return aiE(n) + ' ' + u.cap[n] + '번'; }).join(' · ') + '</div>' : '') + '<div class="ai-s">돈으로 바꾼 값은 AI 회사마다 달라 보여 주지 않아요.' + (pv ? ' <a class="ai-a" href="' + aiE(pv.price) + '" target="_blank" rel="noopener">요금 안내</a>' : '') + '</div><div class="ai-row"><button type="button" class="m" onclick="aiAudit()">AI 기록 보기</button><button type="button" class="m" onclick="aiExport()">사용량 시트로 내보내기</button></div></div>';
+  h += '<div class="ai-ft"><button type="button" class="m" onclick="aiStop()">지금 AI 멈추기</button><button type="button" class="b" onclick="aiSaveAll()">저장</button></div>';
+  aiSheet(h);
+}
+function aiKeyForm() {
+  var pv = AIS.r.provs; aiSheet('<div class="ai-h">AI 연결</div><div class="ai-row"><label for="ai-pv">AI 회사</label><select id="ai-pv">' + pv.map(function (x) { return '<option value="' + x.id + '">' + aiE(x.name) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="ai-row"><label for="ai-key">키</label><input type="password" id="ai-key" autocomplete="off" style="flex:1" placeholder="붙여 넣기"></div><div class="ai-s">키는 이 현장의 구글 계정에만 저장되고, 다시 보여 주지 않아요(끝 4자리만). 개발자에게 가지 않아요.</div>' +
+    '<div class="ai-s" id="ai-kl"></div><div class="ai-box">AI 사용 요금은 연결한 AI 계정의 주인에게 청구돼요. 시설ERP(개발자)는 그 요금을 받거나 부담하지 않아요. AI 결과는 초안이고, 확인 책임은 쓰는 사람에게 있어요.</div><div class="ai-box w">시설ERP의 한도는 도움일 뿐 보장이 아니에요. 시설ERP 전용 키를 만들고, AI 회사 쪽에서 그 키의 사용 한도를 설정해 주세요.</div>' +
+    '<div class="ai-row"><label class="ai-ck"><input type="checkbox" id="ai-k1"></label><label for="ai-k1">요금 안내를 읽었어요</label></div><div class="ai-row"><label class="ai-ck"><input type="checkbox" id="ai-k2"></label><label for="ai-k2">AI 회사 쪽에서 사용 한도를 설정했어요 (권장)</label></div>' +
+    '<div class="ai-ft"><button type="button" class="m" onclick="aiOpen()">뒤로</button><button type="button" class="b" onclick="aiKeySave()">연결</button></div>');
+  var sel = document.getElementById('ai-pv'), lk = function () { var x = pv.filter(function (y) { return y.id === sel.value; })[0]; document.getElementById('ai-kl').innerHTML = '<a class="ai-a" href="' + aiE(x.key) + '" target="_blank" rel="noopener">키 만들기</a> · <a class="ai-a" href="' + aiE(x.limit) + '" target="_blank" rel="noopener">사용 한도 설정</a> [확인 필요] · <a class="ai-a" href="' + aiE(x.price) + '" target="_blank" rel="noopener">요금 안내</a>'; };
+  sel.onchange = lk; lk();
+}
+function aiKeySave() { var k = document.getElementById('ai-key'), a1 = document.getElementById('ai-k1').checked; if (!a1) { toast('요금 안내를 읽고 체크해 주세요'); return; }
+  aiRun('datAiKey', { prov: document.getElementById('ai-pv').value, key: k.value, ackBill: 1, ackLimit: document.getElementById('ai-k2').checked ? 1 : 0 }, function (x) { k.value = ''; AIS.r = x; toast('연결했어요. 모델을 골라 주세요'); aiDraw(); aiModels(); }); }
+function aiKeyDel() { uiConfirm({ title: 'AI 키를 지울까요?', msg: 'AI 도움이 꺼져요.', ok: '지우기', danger: true }, function () { aiRun('datAiKey', { remove: 1 }, function (x) { AIS.r = x; aiDraw(); toast('지웠어요'); }); }); }
+function aiModels() { var s = document.getElementById('ai-ml-s'); if (s) s.textContent = '불러오는 중이에요'; aiRun('datAiModels', {}, function (x) {
+  var dl = document.getElementById('ai-ml'); if (!x.ok) { if (s) s.textContent = '목록을 못 불러왔어요. 모델 이름을 직접 넣어도 돼요'; return; }
+  if (dl) dl.innerHTML = x.list.map(function (m) { return '<option value="' + aiE(m.id) + '">' + (m.vision === 'yes' ? '사진 가능' : '') + '</option>'; }).join('');
+  ['light', 'base', 'top'].forEach(function (t) { var i = document.getElementById('ai-m-' + t); if (i && !i.value && x.pick[t]) { i.value = x.pick[t]; i.setAttribute('data-rec', '1'); } });
+  if (s) s.textContent = x.list.length + '개 · 비어 있던 칸에 추천을 넣었어요(추천 · 바꿀 수 있어요)'; }); }
+function aiSlot(t) { var v = (document.getElementById('ai-m-' + t) || {}).value || ''; aiRun('datAiSlot', { tier: t, model: v }, function (x) { AIS.r = x; toast(AI_TIER[t] + ' 모델을 저장했어요' + (x.vision === 'no' ? ' · 사진은 못 읽는 모델이에요' : x.vision === 'unknown' ? ' · 사진을 읽는지 확인하지 못했어요' : '')); aiDraw(); }); }
+function aiSaveAll() {
+  var g = function (id) { return document.getElementById(id); }, q = function (sel) { return [].slice.call(document.querySelectorAll(sel)); };
+  var p = { on: g('ai-on').checked, preset: g('ai-pre').value, access: g('ai-acc').value, people: q('[data-ppl]').filter(function (i) { return i.checked; }).map(function (i) { return i.getAttribute('data-ppl'); }), roles: q('[data-role]').filter(function (i) { return i.checked; }).map(function (i) { return i.getAttribute('data-role'); }),
+    caps: {}, f: {}, ask: { on: g('ai-ask').checked, skip: g('ai-skp').checked, tier: {}, f: {} } };
+  ['siteDay', 'personDay', 'topDay', 'autoDay'].forEach(function (k) { p.caps[k] = +g('ai-c-' + k).value; });
+  q('[data-askt]').forEach(function (i) { p.ask.tier[i.getAttribute('data-askt')] = i.checked; });
+  q('[data-fon]').forEach(function (i) { var k = i.getAttribute('data-fon'), mo = (document.querySelector('[data-fmode="' + k + '"]') || {}).value, ti = (document.querySelector('[data-ftier="' + k + '"]') || {}).value, ac = (document.querySelector('[data-facc="' + k + '"]') || {}).value;
+    var sr = (document.querySelector('[data-fsrc="' + k + '"]') || {}).value; p.f[k] = { on: i.checked, mode: mo, access: ac }; if (sr) p.f[k].src = sr; if (ti !== AIS.r.cfg.f[k].tier) p.f[k].tier = ti; if (mo === 'auto') p.ask.f[k] = false; });
+  p.roleCap = {}; q('[data-rcap]').forEach(function (i) { p.roleCap[i.getAttribute('data-rcap')] = i.value === '' ? 0 : +i.value; }); p.personCap = {}; q('[data-pcap]').forEach(function (i) { p.personCap[i.getAttribute('data-pcap')] = i.value === '' ? 0 : +i.value; });
+  if (g('ai-imp').checked) p.impTop = true; if (g('ai-gen').checked) p.genTop = true;
+  var autoN = Object.keys(p.f).filter(function (k) { return p.f[k].mode === 'auto'; }).length;
+  var go = function () { aiRun('datAiSet', p, function (x) { AIS.r = x; toast('저장했어요'); aiDraw(); }); };
+  if (autoN && p.ask.on) uiConfirm({ title: '자동으로 제안을 켤까요?', msg: '자동으로 제안하는 기능은 묻지 않고 보내요(기록마다 한 번). 그만큼 요금이 나갈 수 있어요.', ok: '켜기' }, go); else go();
+}
+function aiLocal(k) { var g = function (id) { return (document.getElementById(id) || {}).value; }, p = { url: g('ai-lu'), check: 1 }; if (k === 2) p.models = { light: g('ai-lm-light'), base: g('ai-lm-base'), top: g('ai-lm-top'), vision: g('ai-lm-vision') };
+  aiRun('datAiLocal', p, function (x) { var st = document.getElementById('ai-lst'); if (!x.ent) { if (st) st.textContent = x.msg; return; } if (st) st.textContent = x.err ? x.err : ('켜져 있어요 · 모델 ' + x.list.length + '개' + (x.missing.length ? ' · 없는 모델: ' + x.missing.join(', ') : '') + ' · ' + x.note); var dl = document.getElementById('ai-lml'); if (dl) dl.innerHTML = x.list.map(function (m) { return '<option value="' + aiE(m) + '">'; }).join(''); ['light', 'base', 'top', 'vision'].forEach(function (t) { var i = document.getElementById('ai-lm-' + t); if (i && !i.value && x.models[t]) i.value = x.models[t]; }); if (k === 2) toast('로컬 모델을 저장했어요'); }); }
+function aiExport() { aiRun('datAiExport', {}, function (x) { toast('시트 AI 사용 내보내기에 ' + x.rows + '줄을 넣었어요', 5000); if (x.url) try { window.open(x.url, '_blank'); } catch (e) {} }); }
+function aiStop() { uiConfirm({ title: 'AI를 지금 멈출까요?', msg: '현장 전체에서 AI 호출이 멈춰요. 다시 켤 때까지 AI 없이 그대로 쓸 수 있어요.', ok: '멈추기', danger: true }, function () { aiRun('datAiKill', { off: 1 }, function (x) { AIS.r = x; aiDraw(); toast('멈췄어요'); }); }); }
+function aiAudit() { aiRun('datAiAudit', {}, function (x) { aiSheet('<div class="ai-h">AI 기록</div><div class="ai-s">시각·기능·결과·누가·등급·보낸 글자 수. 내용은 남기지 않아요. 시트 AI기록에도 있어요.</div><div class="ai-scroll"><table class="ai-t"><thead><tr><th>시각</th><th>기능</th><th>결과</th><th>누가</th><th>등급</th><th>글자</th></tr></thead><tbody>' + x.rows.slice(0, 100).map(function (r) { return '<tr><td>' + aiE(String(r.at).slice(5, 16)) + '</td><td>' + aiE(r.feat) + '</td><td>' + aiE(r.res) + '</td><td>' + aiE(r.who) + '</td><td>' + aiE(AI_TIER[r.tier] || r.tier) + '</td><td>' + aiE(r.size) + '</td></tr>'; }).join('') + '</tbody></table></div><div style="text-align:center;margin-top:12px"><button class="fx-link" onclick="aiOpen()">뒤로</button></div>'); }); }
+function aiCheck(feat, rec, rid, ai) { aiCss(); aiRun(ai ? 'datAiCheck' : 'datRuleChk', { feat: feat, rec: rec, rid: rid || '', ai: ai ? 1 : 0 }, function (x) { AIS.last = { feat: feat, rec: rec, rid: rid, x: x }; aiCheckShow(x); }); }
+function aiCheckShow(x) {
+  var all = x.rules.concat(x.ai), mine = AIS.mine || {}, can = !!mine[x.feat];
+  var h = '<div class="ai-h">확인할 점 ' + all.length + '개</div><div class="ai-s">' + (x.aiUsed ? aiE(x.label) : '규칙으로 확인했어요. 저장은 막지 않아요.') + (x.note ? ' · ' + aiE(x.note) : '') + '</div>';
+  h += all.length ? all.map(function (f, i) { return '<div class="ai-f"><span class="ai-src' + (f.src === 'AI' ? ' ai' : '') + '">' + aiE(f.src) + '</span><div><div class="w">' + aiE(f.where) + '</div><div class="ai-fm">' + aiE(f.msg) + '</div></div><button type="button" class="m sm" style="min-height:44px" onclick="aiDismiss(' + i + ',this)">확인했어요</button></div>'; }).join('') : '<div class="ai-box">찾은 것이 없어요.</div>';
+  if (!x.aiUsed && can) h += '<div class="ai-ft"><button type="button" class="b" onclick="aiCheck(AIS.last.feat,AIS.last.rec,AIS.last.rid,1)">AI로 더 확인하기</button></div>';
+  aiSheet(h);
+}
+function aiDismiss(i, b) { var x = AIS.last.x, f = x.rules.concat(x.ai)[i]; aiRun('datRuleOk', { feat: x.feat, where: f.where, msg: f.msg }, function () { var r = b.closest('.ai-f'); if (r) r.style.opacity = '.5'; b.disabled = true; b.textContent = '확인함'; }); }
+
+
+function aiDraft(feat, kind, text) { aiCss(); aiRun('datAiDo', { feat: feat, kind: kind, text: text }, function (x) { aiSheet('<div class="ai-h">초안</div><div class="ai-s">' + aiE(x.label) + '</div><div class="ai-box" style="white-space:pre-wrap">' + aiE(x.text) + '</div><div class="ai-ft"><button type="button" class="b" onclick="try{navigator.clipboard.writeText(AIS.dr)}catch(e){};toast(\'복사했어요\')">복사</button></div>'); AIS.dr = x.text; }); }
+
+;__lzDone("ai");
