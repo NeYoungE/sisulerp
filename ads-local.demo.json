@@ -1,0 +1,7 @@
+{"v":1,"note":"체험 모드 예시 — 실제 업체가 아니에요","items":[
+ {"id":"L-demo-1","name":"예시 소방점검사","group":"공사·점검","cat":"소방점검","tags":["작동점검","종합점검","소화기 교체"],"regions":[{"sido":"예시시","sgg":"예시구"}],"tel":"02-000-0101","intro":"예시구 소방시설 점검","from":"2026-01-01","to":"2099-12-31","slot":"both","bizChecked":true,"taxInvoice":true},
+ {"id":"L-demo-2","name":"예시 방재","group":"공사·점검","cat":"소방점검","tags":["감지기 교체","유도등"],"regions":[{"sido":"예시시","sgg":"예시구"}],"tel":"02-000-0102","from":"2026-01-01","to":"2099-12-31","slot":"need","bizChecked":true,"taxInvoice":true},
+ {"id":"L-demo-3","name":"예시 점검사","group":"공사·점검","cat":"소방점검","tags":["작동점검"],"regions":[{"sido":"예시시","sgg":"예시구"}],"tel":"02-000-0103","from":"2026-01-01","to":"2099-12-31","slot":"both","bizChecked":true,"taxInvoice":true},
+ {"id":"L-demo-4","name":"예시 전기자재","group":"물품 구매","cat":"전기자재","tags":["차단기","전선","조명"],"regions":[{"sido":"예시시","sgg":"예시구"}],"tel":"02-000-0104","from":"2026-01-01","to":"2099-12-31","slot":"both","bizChecked":true,"taxInvoice":true},
+ {"id":"L-demo-5","name":"세금계산서 안 되는 곳","group":"공사·점검","cat":"소방점검","tags":["점검"],"regions":[{"sido":"예시시","sgg":"예시구"}],"tel":"02-000-0105","from":"2026-01-01","to":"2099-12-31","slot":"both","bizChecked":true}
+],"ratings":{"L-demo-1":{"avg":4.6,"n":12},"L-demo-2":{"avg":4.1,"n":2},"L-demo-3":{"avg":2.4,"n":6},"L-demo-4":{"avg":4.8,"n":5}}}
