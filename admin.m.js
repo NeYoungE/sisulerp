@@ -2235,7 +2235,7 @@ try { if (typeof FV === 'object' && FV) FV.fee = ['💰', '관리비·퇴거', f
   var DR = 'ux:dr:', SKIP = /연락|전화|휴대|tel|phone|이름|name|메일|mail|비밀|pass|key|열쇠|주소|addr|link|url|링크|검색|search|sig/i, PHONE = /01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}|\d{2,3}-\d{3,4}-\d{4}/;
   function dkey(el) {
     if (!el || el.readOnly || el.disabled) return '';
-    if (el.tagName === 'INPUT' && !/^(text|search|)$/.test(el.type || '')) return '';
+    if (el.tagName === 'INPUT' && !/^(text|)$/.test(el.type || '')) return '';   // (12/24) 찾기 칸(type=search)은 되살리지 않음 — 글만 들어가고 목록은 안 걸러져 '쓰던 글을 다시 넣었어요'가 헷갈렸음
     if (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return '';
     var lb = el.id ? document.querySelector('label[for="' + el.id + '"]') : null, hint = [el.id, el.name, el.placeholder, el.getAttribute('aria-label'), lb && lb.textContent].join(' ');
     if (SKIP.test(hint) || !el.id) return '';

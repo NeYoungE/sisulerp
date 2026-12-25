@@ -36,13 +36,13 @@
   var NOPRICE = '요금은 잠시 뒤에 보여요';
   function cheap() {
     if (NEWS()) { var sp = monthPrice(PAYP[PLANS[0][0]]); return sp ? PLANS[0][1] + ' 월 ' + String(sp).replace(/^₩\s*/, '') + (/원$/.test(String(sp)) ? '' : '원') + '부터' : PLANS[0][1]; }
-    var n = (LOCAL && PUBF && PUBF.price) || (FI && FI.price) || 0; return n ? '팀 요금 월 ' + n.toLocaleString() + '원부터' : '팀 요금';   // (22f H174·H175) 맞교대 2인 없앰 — 옛 구조 화면은 결제 서버가 준 가장 싼 팀 값
+    return '1인 관리자';   // (12/24 H189) 옛 구조 화면: 결제 서버 값(FI.price)은 가장 싼 팀 값이라 '가장 싼 구독'에 쓰지 않음 — 금액 없이 1인 관리자(H176)
   }
-  function known() { return NEWS() ? !!monthPrice(PAYP[PLANS[0][0]]) : !!((LOCAL && PUBF && PUBF.price) || (FI && FI.price)); }
-  function price() { var c = cheap() + (known() ? '' : ' · ' + NOPRICE); return NEWS() ? c + ' · 정확한 가격은 구독 화면(스토어)에 나와요' : c; }
+  function known() { return NEWS() ? !!monthPrice(PAYP[PLANS[0][0]]) : true; }   // (12/24 H189) 옛 구조는 금액을 안 보이니 '잠시 뒤에 보여요'도 안 붙임
+  function price() { if (!NEWS()) return '가장 싼 구독은 혼자 쓰는 1인 관리자예요'; var c = cheap() + (known() ? '' : ' · ' + NOPRICE); return c + ' · 정확한 가격은 구독 화면(스토어)에 나와요'; }
   var LINES = {
     '구글 계정 저장': ['자료가 내 구글 드라이브(앱 전용 공간)에 저장돼요 — 폰을 바꾸거나 잃어버려도 그대로', '자동 백업 · PC에서도 같은 현장을 열어요', '맞교대 · 직원 초대가 함께 돼요'],
-    '맞교대·팀 공유': ['반대조에게 인계 · 같이 쓰는 업무공유 방(자동 서류 정리)', '직원은 자기 구글 계정으로 들어와 팀 파일을 고르면 돼요', '직원별 일지 · 서류 결재 · 커넥트'],
+    '맞교대·팀 공유': ['반대조에게 인계 · 같이 쓰는 업무공유 방(자동 서류 정리)', '직원 초대는 준비 중이에요 · 준비되면 관리자가 등록한 구글 계정으로 초대 링크를 한 번 열고 들어와요', '직원별 일지 · 서류 결재 · 커넥트'],
     '메일 알림': ['아침마다 오늘 할 일·다가오는 법정 기한을 메일로', '종류마다 메일·앱 알림을 골라요', '법정 기한은 구독 없이도 앱 안 알림으로 계속 보여요'],
     '캘린더 연동': ['법정 기한·점검·일정이 구글 캘린더에 들어가요', '폰 캘린더 알림으로 한 번 더 챙겨요', '같은 현장 공용 일정을 같이 봐요'],
     '자동 백업': ['매주 자동으로 사본을 남겨요 · 1인 관리자 요금제부터 들어 있어요', "'드라이브에 보이게'를 켜면 재미나이·클로드·지피티 같은 AI 앱이 내 드라이브의 사본을 읽어 매일 분석하게 예약할 수 있어요", '직접 받는 백업 파일은 구독 없이도 돼요'],
@@ -93,7 +93,7 @@
     only(); var ov = D.createElement('div'); ov.className = 'sb-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '구독 안내');
     var main = LOCAL ? '구글 계정 연결하기' : '구독하기';
     var pr = LOCAL ? (beta ? '지금은 무료 기간이라 무료예요<small>끝나면 ' + price() + ' · 끝나기 30일 전에 알려 드려요</small>' : price() + '<small>구글 계정을 연결한 뒤 앱 안에서 구독해요 · 폰 안 현장은 계속 무료</small>')
-      : price() + '<small>팀 5·10·20인도 있어요 · 지금 기록은 구독하지 않아도 계속 보고 내려받을 수 있어요</small>';
+      : price() + '<small>팀은 3인부터 50인까지 있어요 · 지금 기록은 구독하지 않아도 계속 보고 내려받을 수 있어요</small>';   // (12/24) 맞교대 2인 없앰 뒤 팀 3인부터(H174~H177)
     var lapsed = !LOCAL && kind === '구글 계정 저장';   // 구독이 끝난 구글 현장: 읽기만
     if (lapsed) L = NEWS() ? NLINES.lapsed.map(function (x, i) { return i === 1 ? x + benTail() : x; }) : ['지금까지 기록은 그대로 — 구독하면 바로 이어서 기록해요', '자동 백업 · 메일 알림 · 캘린더 · 맞교대가 함께 돼요', '구독하지 않아도 기록 보기 · 파일로 받기 · 폰 안으로 내려받기는 돼요'];
     ov.innerHTML = '<div class="sb-sh"><h2>' + esc(lapsed && NEWS() ? '구독하면 더 쓸 수 있어요' : lapsed ? '구독하면 다시 기록할 수 있어요' : LOCAL && kind !== '구글 계정 저장' ? LTITLE[kind] : TITLE[kind]) + '</h2><ul>' + L.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><div class="sb-pr">' + pr + '</div>' +
@@ -113,6 +113,7 @@
       var s = String(h == null ? '' : h), m = /\s*\(구독 기능 · ([^)]{1,30})\)\s*$/.exec(s);
       if (!m) return o.apply(this, arguments);
       var clean = s.slice(0, m.index), kind = kindOf(m[1]);
+      if (!NEWS() && /\s*·\s*(맞교대 2인|팀 요금) 월 [\d,]+원부터\s*$/.test(clean)) clean = clean.replace(/\s*·\s*(맞교대 2인|팀 요금) 월 [\d,]+원부터\s*$/, '') + ' · ' + price();   // (12/24 H189) 옛 서버(22d) 글 끝 금액도 화면에서 바꿈 — 서버 판에서 서버 글도 고침(04)
       if (NEWS()) { clean = clean.replace(/\s*·\s*(맞교대 2인|팀 요금) 월 [\d,]+원부터\s*$/, ''); if (NSOON[kind]) return o.call(this, clean.replace(/은\(는\) 구독하면 쓸 수 있어요\s*$/, '은(는) 아직 준비 중이에요 (추가 예정)'), ms || 6000); clean += ' · ' + price(); }   // (O64) 새 구조: 엔진 글의 '맞교대 2인 …원부터' → 혼자 1인부터, 준비 중 기능은 구독 안내 대신 준비 중
       if (!betaNow() && !seenToday(kind)) { sheet(m[1]); return; }
       return o.call(this, clean, ms || 6000);

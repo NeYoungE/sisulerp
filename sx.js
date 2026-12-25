@@ -2700,7 +2700,8 @@
       return h + '</div>';
     }
     var rc = HM.recent('', [], 4);
-    if (rc.length) h += '<div class="hm-gh">최근 쓴 것</div><div class="hm-box">' + rc.map(function (x) { return rowH(x, C.indexOf(x), ''); }).join('') + '</div>';
+    //  (12/24 실제 주소 PC) HM.recent 는 catalog() 를 새로 불러 다른 묶음의 줄을 줌 → C.indexOf 가 -1 이라 누르면 아무 일 없었음. 같은 이름의 C 줄 번호로
+    if (rc.length) h += '<div class="hm-gh">최근 쓴 것</div><div class="hm-box">' + rc.map(function (x) { var j = -1; C.some(function (c, k) { if (c.lab === x.lab) { j = k; return true; } return false; }); return j < 0 ? '' : rowH(C[j], j, ''); }).join('') + '</div>';
     GRPS.concat([['etc', '그 밖']]).forEach(function (g) {
       var ix = []; C.forEach(function (x, i) { if (x.grp === g[0]) ix.push(i); }); if (!ix.length) return;
       var op = FA.open && FA.open[g[0]], cut = op ? ix : ix.slice(0, 6);   // 묶음마다 6줄, 나머지는 [더 보기] — 찾기는 전부에서
