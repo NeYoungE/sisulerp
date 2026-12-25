@@ -118,6 +118,7 @@ function telSave() {
   try { localStorage.setItem('sl:telc', JSON.stringify({ h: telKey(), own: TEL.own || [], man: TEL.man || [], ce: TEL.canEdit ? 1 : 0, at: Date.now() })); } catch (e) {}
 }
 function telShow() {
+  telCss();   // (다음 판 12/25) 모양 글을 먼저 — 다른 길로 바로 열어도 닫기 하나·머리 줄 모양 그대로
   var h = '<div class="tel-sh"><div class="tel-hd"><b>📞 전화</b><button type="button" class="tel-x" aria-label="닫기" onclick="telClose()">✕</button></div>' +
     '<div id="tel-qb"></div><div class="tel-sc"><div id="tel-body"></div><div id="tel-ft" class="tel-ft"></div></div></div>';   // (22d) 아래 안내·단추도 목록 끝에서 같이 스크롤(번호 목록을 좁히지 않게)
   if (typeof phSheet === 'function') phSheet(h); else if (typeof mOpen === 'function') mOpen(h);

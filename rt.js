@@ -5,7 +5,7 @@
  */
 (function () {
   'use strict';
-  var V = 'cc8f7e23a9', FILES = {"admin":{"css":"admin.css?v=2df9e50ae4","ui":["admin.ui.js?v=5ad33f1070","admin.ui.m.js?v=383c0feb7c"],"js":["admin.js?v=1f1ea33ea5","admin.m.js?v=5f26ad7386"]},"team":{"css":"team.css?v=d9196b504a","ui":["team.ui.js?v=33891c4321","team.ui.m.js?v=2d25b671ca"],"js":["team.js?v=08c8dc807f","team.m.js?v=827f24c66e"]},"start":"start.js?v=ce1805e080","vendor":"vendor.js?v=7d2d4cb9a2","fc":"fc.js?v=ca642d05a8","wt":"wt.js?v=cd3c7bfe7b","jq":"jq.js?v=4b0145676e","sx":"sx.js?v=da6e37d8f5","sub":"sub.js?v=56abca0cfc","cd":"cd.js?v=9b24833be9","lc":"lc.js?v=ec9ae6c132","look":"look.js?v=c323a7e19b"}, DEV = false, EXEC_HOSTS = [];
+  var V = '0f3a670038', FILES = {"admin":{"css":"admin.css?v=2df9e50ae4","ui":["admin.ui.js?v=5ad33f1070","admin.ui.m.js?v=383c0feb7c"],"js":["admin.js?v=a820e087a7","admin.m.js?v=022ca7c633"]},"team":{"css":"team.css?v=d9196b504a","ui":["team.ui.js?v=33891c4321","team.ui.m.js?v=2d25b671ca"],"js":["team.js?v=51db8ca3a5","team.m.js?v=93d33e8927"]},"start":"start.js?v=ce1805e080","vendor":"vendor.js?v=7d2d4cb9a2","fc":"fc.js?v=ca642d05a8","wt":"wt.js?v=cd3c7bfe7b","jq":"jq.js?v=4b0145676e","sx":"sx.js?v=da6e37d8f5","sub":"sub.js?v=56abca0cfc","cd":"cd.js?v=9b24833be9","lc":"lc.js?v=ec9ae6c132","look":"look.js?v=c323a7e19b"}, DEV = false, EXEC_HOSTS = [];
   var W = window, D = document, CK = 'sl:conn', NK = 'sl:nav', BOOT_AGE = 15 * 60 * 1000;
   // v12.53 체험(둘러보기): 예시 현장을 이 기기 메모리에서 돌림 (체험 워커 + 같은 엔진). 계정·인터넷 없이, 새로 고침하면 처음 자료로
   var DK = 'sl:demo', DEMO_U = 'https://demo.invalid/exec';
