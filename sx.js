@@ -297,7 +297,8 @@
     else if (typeof W.show === 'function') W.show('home');
     try { W.scrollTo(0, 0); } catch (e) {} sideSoon();
   }
-  function mask(m) { m = String(m || ''); return /^(.{2}).*(@.*)$/.test(m) ? m.replace(/^(.{2}).*(@.*)$/, '$1***$2') : m; }
+  // (12/26 '글자 수대로') 아이디 가림: 별은 가린 글자 수만큼 + @ 앞 끝 세 글자(abcdefghij@ → ab*****hij@). @ 앞이 다섯 글자 이하면 첫 글자만 · 길이·끝이 다른 계정 둘이 같아 보이던 것
+  var mask = function (m) { m = String(m || ''); var x = /^([^@]+)(@.*)$/.exec(m); if (!x) return m; var l = x[1], n = l.length; return (n >= 6 ? l.slice(0, 2) + new Array(n - 4).join('*') + l.slice(-3) : l.slice(0, 1) + new Array(n).join('*')) + x[2]; };
   //  머리줄 단추 두 개 — 지금 있는 단추(업무 메모·새로고침·설정)는 그대로, 새로고침 바로 뒤에 붙임
   var HB_CSS = 'header .sx-hb{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;min-width:44px;height:44px;padding:0 8px;box-sizing:border-box;white-space:nowrap}' +
     'header .sx-hb .sx-hl{display:none}header .sx-hb[hidden]{display:none!important}header.sx-hsw-on #uni-own{display:none!important}' +
@@ -404,7 +405,7 @@
     'html.wide #sx-side .sx-gs .sx-mo{margin:0 0 2px 22px;padding-left:4px;border-left:2px solid var(--ln,#e5e7eb)}html.wide #sx-side .sx-gs .sx-mo .sx-r3{padding-left:8px}' +
     'html.wide #sx-side .sx-r .sx-t{white-space:normal;text-overflow:clip;line-height:20px;word-break:keep-all}' +
     'html.wide #sx-side .sx-ac{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:6px 12px;font-size:12px;line-height:16px;color:var(--mu,#6B7280)}' +
-    'html.wide #sx-side .sx-ac .sx-am{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    'html.wide #sx-side .sx-ac .sx-am{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.3}' +
     'html.wide #sx-side .sx-ac button{flex:none;min-height:32px;padding:0 10px;border:1px solid var(--ln,#d1d5db);border-radius:8px;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--tx,#111827);cursor:pointer;width:auto;margin:0}' +
     'html.wide #sx-side .sx-ac button.p{border-color:var(--c-pri,#0F766E);color:var(--c-pri-tx,#0F766E);min-height:40px;width:100%;font-size:14px}' +
     // 아래 띠·떠 있는 것: 메뉴에 가리지 않게 본문 쪽으로 · '갱신 중' 알약은 머리줄 아래로(설정 톱니를 덮지 않게)
@@ -1311,7 +1312,7 @@
     var cg = ['per', 'staff', 'adm', 'hq'].filter(function (k) { return G[k].some(function (r) { return r.on; }); })[0] || '';
     LASTG = cg;   // (12/21 "기본은 접혀있어야지") 지금 화면이 든 묶음도 저절로 펼치지 않음 — 접혀 있으면 묶음 제목에 지금 화면 표시(.sx-ghon)
     if (!o.sheet) h += '<div class="sx-wb"><a href="' + esc(HOMEU) + '">AISC.company</a><button type="button" aria-label="시설ERP 홈으로">시설ERP</button></div>';
-    if (ls === 'in') { var wo = who() || {}; h += '<div class="sx-ac"><span class="sx-am" title="로그인한 구글 계정">' + esc(mask(wo.mail) || '로그인됨') + '</span><button type="button" data-a="out">로그아웃</button></div>'; }
+    if (ls === 'in') { var wo = who() || {}; h += '<div class="sx-ac"><span class="sx-am" title="로그인한 구글 계정">' + (esc(mask(wo.mail)).replace('@', '<wbr>@') || '로그인됨') + '</span><button type="button" data-a="out">로그아웃</button></div>'; }
     else if (ls === 'tour' || (ls === 'out' && !fa)) h += '<div class="sx-ac"><button type="button" class="p" data-a="in">로그인</button></div>';
     G.top.forEach(function (r) { h += row(r.ic, r.lab, r.a, r.on, null, r.dot); });   // 전화(맨 위 대항목)
     [['per', '개인'], ['staff', '직원(팀)'], ['adm', '관리자']].forEach(function (g) {
@@ -2757,7 +2758,8 @@
   HM.acc = function () {
     var w = null; try { w = W.__CDP && typeof W.__CDP.who === 'function' ? W.__CDP.who() : null; } catch (e) {}
     var tr = tour(), mail = w && w.mail ? String(w.mail) : '';
-    var who = tr ? '<b>예시 화면이에요</b><span>로그인하면 내 구글 계정과 구독이 여기 보여요</span>' : mail ? '<b>' + esc(mail.replace(/^(.{2}).*(@.*)$/, '$1***$2')) + '</b><span>구글 계정으로 로그인됨</span>' : '<b>로그인 안 됨</b><span>구글 계정으로 로그인하면 내 드라이브에 저장돼요</span>';
+    var hmMask = function (m) { m = String(m || ''); var x = /^([^@]+)(@.*)$/.exec(m); if (!x) return m; var l = x[1], n = l.length; return (n >= 6 ? l.slice(0, 2) + new Array(n - 4).join('*') + l.slice(-3) : l.slice(0, 1) + new Array(n).join('*')) + x[2]; };   // (12/26 '글자 수대로') 아이디 가림: 별은 가린 글자 수만큼 + @ 앞 끝 세 글자(abcdefghij@ → ab*****hij@). @ 앞이 다섯 글자 이하면 첫 글자만
+    var who = tr ? '<b>예시 화면이에요</b><span>로그인하면 내 구글 계정과 구독이 여기 보여요</span>' : mail ? '<b>' + esc(hmMask(mail)) + '</b><span>구글 계정으로 로그인됨</span>' : '<b>로그인 안 됨</b><span>구글 계정으로 로그인하면 내 드라이브에 저장돼요</span>';
     var btn = tr || !(w && w.login) ? '<button type="button" class="hm-btn" data-ac="in">로그인</button>' : '<button type="button" class="hm-btn" data-ac="out">로그아웃</button>';
     var rows = [['sync', '구독 AI 활용(동기화)', '내 AI 앱이 시설ERP 자료를 읽게'], ['fa', '전체 기능 찾기', '']];
     if (canAdm() && !TEAM) rows.unshift(['mem', '팀원·권한', '내 팀 사람 넣고 빼기']);
