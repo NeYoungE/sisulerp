@@ -218,7 +218,7 @@
     ] }
 
   ];
-  var MARKS = { ok: '○', bad: '×', na: '/' };   // 원문 ※ 점검결과란 표시
+  var MARKS = { ok: '○', bad: '×', na: '/' };
   var api = { ITEMS: ITEMS, MARKS: MARKS, SOURCE: '소방시설 자체점검사항 등에 관한 고시 [별지 제6호서식] 소방시설등 외관점검표 <개정 2022.12.1.>', READ_ON: '2026-12-20' };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.FCITEMS = api;
 })(this);
@@ -264,7 +264,7 @@
     return st;
   }
   function markOf(st, m, key) {
-    var x = BYKEY[key]; if (x && !used(st, x.sec)) return 'na';   // 건물에 없는 설비는 늘 '/'
+    var x = BYKEY[key]; if (x && !used(st, x.sec)) return 'na';
     return ((st.marks[String(m)] || {})[key]) || '';
   }
 

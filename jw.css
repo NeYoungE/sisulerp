@@ -1,7 +1,7 @@
 header.jw{position:sticky;top:0;z-index:30;margin:0;padding:0;border:0;border-bottom:1px solid rgba(15,23,42,.08);background:rgba(255,255,255,.9);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);font:15px/1.3 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-wrap:normal;word-break:keep-all;box-shadow:none}
 header.jw .jw-in{max-width:1040px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top,0px));box-sizing:border-box}
 header.jw a{margin:0;text-decoration:none;-webkit-tap-highlight-color:transparent}
-/* 도움말·삭제 안내·약관·처리방침 쪽의 header{…}·header a{…} 꾸밈이 이 머리줄에 먹지 않게 되돌림 */
+
 header.jw{display:block;min-height:0;gap:0;color:#111827}
 header.jw a{min-height:0;padding:0;border-radius:0;background:none;font-size:inherit;font-weight:inherit;color:inherit}
 header.jw .jw-sub a{font-weight:600}
@@ -23,12 +23,11 @@ header.jw .jw-sub a[aria-current]{background:#0f766e;color:#fff}
 @media (prefers-color-scheme:dark){header.jw{background:rgba(11,15,23,.88);border-bottom-color:#232b3a;color:#f3f4f6}header.jw .jw-home{color:#f3f4f6}header.jw .jw-home:hover{color:#5eead4}header.jw .jw-back{color:#5eead4}header.jw .jw-back:hover,header.jw .jw-back:active{background:rgba(94,234,212,.12)}header.jw .jw-sep{color:#6b7280}header.jw .jw-app{background:#134e4a;color:#99f6e4}header.jw .jw-app:hover{background:#115e59}header.jw .jw-sub a{color:#d1d5db}header.jw .jw-sub a:hover{background:#1f2937}header.jw .jw-sub a[aria-current]{background:#14b8a6;color:#04201d}}
 @media (prefers-color-scheme:dark) and (max-width:680px){header.jw .jw-sub a{background:#161b26}}
 @media print{header.jw{display:none}}
-/* (H37) 아래 광고 자리 — 빈 자리는 안 보임(승인 전). 광고가 들어왔을 때만 높이를 잡아 둠(쪽이 튀지 않게) */
+
 .jw-ad{display:block;box-sizing:border-box;max-width:760px;margin:16px auto;padding:0 16px;text-align:center}
 .jw-ad:empty{display:none}
 .jw-ad:not(:empty){min-height:90px}
-/* (공개 메뉴 12/20) PC 폭 왼쪽 메뉴 aside#jw-side — 앱 안 왼쪽 메뉴와 같은 폭 224px·줄 높이 44px·글자 15px. 그림은 nav.js 가 넣고, 자리는 여기서 먼저 잡음(본문이 그려진 뒤 밀리지 않게)
-   메인(시설ERP 첫 화면) 문서는 앱 화면과 같은 문서라 첫 화면일 때(html.sl-land)와 로그인 전 한 장일 때(html.sl-pre)만 자리를 잡고 메뉴를 보임 — 로그인 뒤 앱 화면에서는 늘 숨김 */
+
 #jw-side{display:none}
 @media (min-width:1024px){
 html:not([data-land]) body,html.sl-land body,html.sl-pre body{padding-left:224px!important;box-sizing:border-box}
@@ -55,11 +54,11 @@ html[data-land]:not(.sl-land):not(.sl-pre) #jw-side{display:none!important}
 #jw-side .jw-ret:hover{background:#d3f0ea}
 #jw-side a:focus-visible{outline:2px solid #0f766e;outline-offset:-2px}
 #jw-side .jw-sep{height:1px;margin:8px 6px;background:#e5e7eb}
-/* (12/20 H61) 더보기 3단: 대분류 줄(눌러 펼침 ›) · 중분류 줄(들여 씀) */
+
 #jw-side .jw-gh{cursor:pointer;-webkit-user-select:none;user-select:none}
 #jw-side .jw-gh .jw-cv{flex:none;color:#9aa3af;font-size:18px;line-height:1;transition:transform .15s}
 #jw-side .jw-gh[aria-expanded="true"] .jw-cv{transform:rotate(90deg)}
-#jw-side .jw-sub2{margin:0 0 4px 24px;padding-left:4px;border-left:2px solid #e5e7eb}   /* (12/21 펼침 들여쓰기) 안 줄은 들여쓰고 세로줄 — 펼쳐졌는지 한눈에 */
+#jw-side .jw-sub2{margin:0 0 4px 24px;padding-left:4px;border-left:2px solid #e5e7eb}   
 #jw-side .jw-sub2[hidden]{display:none}
 #jw-side .jw-gh.jw-ghon{color:#0f766e;font-weight:700}
 #jw-side .jw-r2{min-height:38px;padding:7px 12px 7px 14px;font-size:14px;line-height:22px;color:#374151}
@@ -67,9 +66,9 @@ html[data-land]:not(.sl-land):not(.sl-pre) #jw-side{display:none!important}
 #jw-side .jw-ft{margin:14px 12px 0;font-size:12px;line-height:20px;color:#9aa3af}
 #jw-side .jw-ft a{color:#6b7280}
 #jw-side .jw-ft a:hover{color:#0f766e}
-/* 넓은 폭: 머리줄의 'AISC.company › 시설ERP'는 메뉴 맨 위와 겹치므로 메뉴가 있을 때만 가림([←]·바로 가기는 그대로) */
+
 html.jw-wide header.jw .jw-home,html.jw-wide header.jw .jw-sep,html.jw-wide header.jw .jw-app{display:none}
-/* (H44 판 y) 로그인 전 한 장(html.sl-pre): 그 화면 머리줄의 'AISC.company › 시설ERP' 글도 메뉴 맨 위와 겹치므로 가림([←]는 그대로) */
+
 html.sl-pre.jw-wide #sl .st-cr .st-aisc,html.sl-pre.jw-wide #sl .st-cr .st-crs,html.sl-pre.jw-wide #sl .st-cr b{display:none!important}
 }
 @media (min-width:1024px) and (prefers-color-scheme:dark){

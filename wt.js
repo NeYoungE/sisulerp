@@ -41,7 +41,7 @@
   function ymOf(d) { return String(d).slice(0, 7); }
   function parse(d) { var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
   function fmt(dt) { return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
-  function lastDay(y, m) { return new Date(y, m, 0); }   // m: 1~12
+  function lastDay(y, m) { return new Date(y, m, 0); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
   function addTank(st, place) { var t = { id: 't' + uid(), place: String(place || '').trim() }; if (!t.place) throw new Error('설치장소를 적어 주세요'); st.tanks.push(t); return t; }

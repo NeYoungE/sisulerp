@@ -1,6 +1,6 @@
-/* 시설ERP 처음 화면 (start.js) — 연결 정보가 없을 때만 받음
- *  · 환영 한 장(한 번만) → 둘러보기 / 구글 계정으로 시작 / 도움말
- */
+
+
+
 (function () {
   'use strict';
   var W = window, D = document, S = W.__SL._, esc = S.esc, WK = 'sl:welcomed';
@@ -29,23 +29,23 @@
   var st = D.createElement('style'); st.textContent = css; D.head.appendChild(st);
   function ic(d) { return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
   var IC = { eye: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', plus: 'M12 5v14M5 12h14', link: 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71', help: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01', back: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5', go: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z' };
-  // (12/20) 웹(aisc.company)에서 연 '어떻게 시작할까요' 머리줄: [←] AISC.company › 시설ERP — ← 와 AISC.company 는 메인 화면(?home=1)
+
   var HOMEU = location.pathname + '?home=1';
   function crumbOk() { try { return D.documentElement.getAttribute('data-land') === '1' && !W.FacAndroid; } catch (e) { return false; } }
   function root(head, body, crumb) {
     crumb = crumb || root.c; root.c = 0;
     var r = D.getElementById('sl'); if (!r) { r = D.createElement('div'); r.id = 'sl'; D.body.appendChild(r); }
     try { D.body.style.margin = '0'; } catch (e) {}
-    // v12.67 머리띠 규칙: 처음 화면(시설ERP)은 글자를 누르면 처음 화면/쓰던 현장으로 · 그 밖 하위 화면은 왼쪽에 같은 [‹ 뒤로] (바로 앞 화면, 없으면 처음 화면)
+
     var top = /^<b>시설ERP<\/b>/.test(head), cr = top && crumb && crumbOk(), hd = cr ? '<span class="st-cr"><a class="st-hbk" id="st-hbk" href="' + HOMEU + '" aria-label="메인 화면으로">←</a><a class="st-aisc" href="' + HOMEU + '">AISC.company</a><span class="st-crs" aria-hidden="true">›</span><b aria-current="page">시설ERP</b></span>' + head.replace(/^<b>시설ERP<\/b>/, '') : top ? head.replace(/^<b>시설ERP<\/b>/, '<button type="button" class="st-logo" id="st-logo" aria-label="처음 화면으로">시설ERP</button>') : '<button type="button" class="st-bk" id="st-bk" aria-label="뒤로">‹ 뒤로</button>' + head;
     r.innerHTML = '<header class="sl-h st-top">' + hd + '</header>' + IAB.bar() + '<main class="sl-main">' + body + '</main>'; IAB.wire(r);
     on('st-soon', function () { var l = D.getElementById('st-soonl'), b = D.getElementById('st-soon'); l.hidden = !l.hidden; b.setAttribute('aria-expanded', String(!l.hidden)); });
     on('st-logo', goHome); on('st-bk', function () { if (dirty(r) && !W.confirm('저장 안 한 내용이 있어요. 나갈까요?')) return; W.facBack() || choices(); });
     W.scrollTo(0, 0); return r;
   }
-  // ===== v12.67 인앱 브라우저(카카오톡·네이버·인스타그램·페이스북·라인·다음 등) 안내 띠 — 처음 화면부터. 우리 안드로이드 앱(FacAndroid)은 안 띄움
-  //  [사파리/크롬으로 열기]: 카카오톡 = kakaotalk://web/openExternal?url=… (아이폰·안드로이드), 안드로이드 다른 인앱 = intent://…;package=com.android.chrome
-  //  그 밖(아이폰 다른 인앱) = 주소 복사 + 오른쪽 위 메뉴 '다른 브라우저로 열기' 안내. 닫으면 이 세션 동안만 숨김 (폰 안 자료가 있으면 다음에 다시 보임)
+
+
+
   var IAB = (function () {
     var UA = navigator.userAgent || '', LIST = [[/KAKAOTALK/i, '카카오톡', 'kakao'], [/NAVER\(inapp|NAVER\//, '네이버 앱'], [/Instagram/, '인스타그램'], [/FBAN|FBAV|FB_IAB/, '페이스북'], [/\bLine\//, '라인'], [/DaumApps/, '다음 앱']];
     function who(ua) { ua = ua == null ? UA : ua; for (var i = 0; i < LIST.length; i++) if (LIST[i][0].test(ua)) return { name: LIST[i][1], kakao: LIST[i][2] === 'kakao' }; return null; }
@@ -63,9 +63,9 @@
     return { on: on, who: who, openUrl: openUrl, msg: msg, bar: bar, wire: wire, btns: btns };
   })();
   W.__IAB = IAB;
-  // ===== v12.67 스토어 준비 상태 (처음 화면 아래). 누를 수 없는 회색 '준비 중' 꼬리표 + 글자·단순 아이콘(공식 배지 그림 안 씀)
-  //  글은 결제 서버 공개 값(STORE → sub.js 가 sl:featpub 에 저장)으로 바꿈: {play:{note,url}, ios:{note,url}} — https 스토어 주소가 오면 '설치하기' 단추. 기본값은 여기
-  // 추가 예정 기능 기본 목록 (sub.js 앱 정보와 같은 값 — t_lcbk 가 같은지 확인). 스토어 두 줄은 위 상자가 이미 보여 줘서 여기선 뺌
+
+
+
   var SOON_DEF = [['검침값 내보내기', '관리 프로그램(XpERP 등) 양식으로'], ['PC로 잠깐 보내기', '폰 자료를 사무실 PC에서 열어 출력'], ['공동주택관리법 정기 업무 달력', '법에 정한 주기 업무를 달력에'], ['점검표 틀 · 공문 작성 · 수리 보고서', '자주 쓰는 서류를 틀로']];
   var STORE_DEF = { play: { note: '준비 중 · 출시 예정', url: '' }, ios: { note: '준비 중 · 일정 미정', url: '' } };
   var STORE_OK = { play: /^https:\/\/play\.google\.com\/store\/apps\/details\?id=[\w.]+$/, ios: /^https:\/\/apps\.apple\.com\/[\w\/-]+$/ };
@@ -74,15 +74,15 @@
     ['play', 'ios'].forEach(function (k) { var x = P[k] || {}, d = STORE_DEF[k]; o[k] = { note: typeof x.note === 'string' && x.note.trim() ? x.note.trim().slice(0, 40) : d.note, url: STORE_OK[k].test(x.url || '') ? x.url : '' }; });
     return o;
   }
-  // 글은 확정 문구 그대로, 주소는 sub.js 책 카드와 같은 것
+
   var BOOK1 = 'https://m.yes24.com/goods/detail/205911930';
-  // 첫 화면에서 온 길: 환영 없이 고르기 화면 · 1권 링크·광고 줄은 첫 화면에만
+
   var LAND = (function () { try { return document.documentElement.getAttribute('data-land') === '1' && !W.FacAndroid && /[?&]start=1/.test(location.search); } catch (e) { return false; } })();
   function bookLink() { if (LAND) return ''; return '<a class="st-ch st-book" id="st-book" href="' + BOOK1 + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">' + ic(IC.go) + '<div><b>전기제국 1권 · 무료로 보기</b><span>수업이 안 들렸다면, 이야기로 처음부터</span></div></a>'; }
-  // 로그인 전 화면 맨 아래 자체 광고 한 줄 — 엔진 아래 띠와 같은 글(그림 글자 📚 만 뺌: 기존 qa_ios '처음 화면에 그림 글자 없음') + 1권 무료 주소, 새 창. 화면 흐름 맨 끝(고정 띠 아님 → 단추·입력을 가리지 않음)
+
   function adLine() { var m = D.querySelector('#sl .sl-main'); if (LAND || !m || D.getElementById('st-ad')) return; m.insertAdjacentHTML('beforeend', '<a class="sl-ad" id="st-ad" href="https://m.yes24.com/goods/detail/205911930" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:8px;margin:16px 0 8px;padding:12px;min-height:44px;box-sizing:border-box;border-top:1px solid var(--g-200,#e5e7eb);color:inherit;text-decoration:none;font-size:14px"><small style="font-size:11px;border:1px solid var(--g-200,#d1d5db);border-radius:4px;padding:0 4px;color:var(--g-500,#6b7280)">광고</small><span>전기제국 — 전기를 처음부터 이야기로</span></a>'); }
   function storeHtml() {
-    if (W.FacAndroid) return '';   // 이미 우리 앱 안
+    if (W.FacAndroid) return '';
     var o = storeNote(), row = function (k, ic, nm) { var x = o[k]; return '<div class="st-sr">' + ic + '<div class="st-srt"><b>' + nm + '</b><span>' + esc(x.note.replace(/^준비 중\s*·?\s*/, '')) + '</span></div>' + (x.url ? '<a class="st-sra" href="' + esc(x.url) + '" target="_blank" rel="noopener">설치하기</a>' : '<span class="st-tag">준비 중</span>') + '</div>'; };
     var iosT = (function () { var ua = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(ua); })();
     return '<div class="st-store" aria-label="스토어 준비 상태">' + row('play', ic('M5 3l14 9-14 9z'), '구글 플레이') + row('ios', ic('M12 18h.01M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z'), '앱스토어(아이폰)') +
@@ -90,15 +90,15 @@
       '<div class="sl-m" style="margin-top:8px">그동안은 지금 이 화면(웹)에서 그대로 쓸 수 있어요. 홈 화면에 추가해 두면 앱처럼 열려요.' + (iosT ? ' 아이폰은 사파리에서 aisc.company로 쓸 수 있어요. 공유 › 홈 화면에 추가하면 앱처럼 열려요.' : ' (크롬 오른쪽 위 메뉴 › 홈 화면에 추가)') + '</div></div>';
   }
   function dirty(r) { return [].some.call(r.querySelectorAll('main input:not([type=checkbox]):not([type=radio]):not([readonly]), main textarea'), function (x) { return x.value && x.value !== x.defaultValue; }); }
-  function goHome() {   // 이미 쓰는 현장(이 기기 연결·폰 안 현장)이 있으면 그 현장, 없으면 시작 방법 고르기
+  function goHome() {
     var c = S.lsg('sl:conn'), l = S.lsg('sl:lc'); if ((c && c.u) || (l && !l.create && !l.restore && l.k)) { location.replace(location.pathname); return; }
     BACK.length = 0; choices();
   }
   function on(id, f) { var x = D.getElementById(id); if (x) x.onclick = f; }
-  var BACK = [];   // 화면 안 뒤로 가기 (안드로이드 뒤로 버튼 · 브라우저 뒤로)
+  var BACK = [];
   W.facBack = function () { var f = BACK.pop(); if (f) { f(); return true; } return false; };
 
-  // ----- 환영 3장 -----
+
   var ART = [
     '<div class="st-art" aria-hidden="true"><div class="card" style="left:24px;top:22px;width:172px;height:44px"><div class="ln p"></div><div class="ln" style="width:70%"></div></div><div class="card" style="left:40px;top:78px;width:156px;height:44px"><div class="ln a"></div><div class="ln" style="width:60%"></div></div></div>',
     '<div class="st-art" aria-hidden="true"><div class="card" style="left:60px;top:24px;width:100px;height:100px;display:flex;align-items:center;justify-content:center;color:var(--c-pri-tx,#0f766e)">' + ic('M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z').replace('width="24" height="24"', 'width="48" height="48"') + '</div></div>',
@@ -108,7 +108,7 @@
     ['자료는 내 것', '업무 자료는 내 구글 드라이브의 앱 전용 공간에만 저장돼요. 개발자 서버에 모으지 않아요.']];
   function welcome(i) {
     S.lss(WK, 1);
-    // v12.67 환영은 한 장(가장 중요한 한 문장 + 시작하기). 나머지 두 장의 글은 '어떻게 시작할까요' 화면 위로 그대로 옮김
+
     i = 0;
     root('<b>시설ERP</b><button type="button" class="st-skip" id="st-skip">건너뛰기</button>',
       '<div class="st-slide">' + ART[0] + '<h1>' + SL[0][0] + '</h1><p>' + SL[0][1] + '</p></div>' +
@@ -116,34 +116,34 @@
     on('st-skip', choices); on('st-next', choices);
     if (i === 0) iosHint();
   }
-  // ----- 세 가지 선택 -----
+
   function choices() {
     BACK.length = 0;
-    var demo = !!S.demo, lc = LCNEW && LCOK();   // (H91) 새로 만드는 [바로 시작]은 뺌 · 이미 이 폰에 있는 현장 열기(st-lcold)·백업 되살리기는 남김
-    root.c = 1;   // 이 화면('어떻게 시작할까요')만 맨 위에 [←] AISC.company › 시설ERP 머리줄
+    var demo = !!S.demo, lc = LCNEW && LCOK();
+    root.c = 1;
     root('<b>시설ERP</b>',
       '<div style="padding:8px 4px 16px"><div style="font-size:21px;font-weight:700;line-height:1.4">어떻게 시작할까요</div><div class="sl-m">언제든 다른 방법으로 바꿀 수 있어요.</div>' +
-      SL.slice(2).map(function (x) {   /* '로그인 없이 바로' 설명 글 지움 — 12/6 로그인 필수 결정(둘러보기만 예외). 남는 것은 '자료는 내 것' */ return '<div class="st-pt"><b>' + x[0] + '</b> ' + x[1] + '</div>'; }).join('') + '</div>' +
+      SL.slice(2).map(function (x) {    return '<div class="st-pt"><b>' + x[0] + '</b> ' + x[1] + '</div>'; }).join('') + '</div>' +
       '<div id="st-lcold"></div>' +
       (lc ? '<button type="button" class="st-ch pri" id="st-quick">' + ic(IC.go) + '<div><b>바로 시작</b><span>로그인 없이 이 폰에 내 현장을 만들어요. 1분이면 돼요.</span></div></button>' : '') +
       (demo ? '<button type="button" class="st-ch' + (lc ? '' : ' pri') + '" id="st-demo">' + ic(IC.eye) + '<div><b>둘러보기</b><span>' + (S.look ? '예시 화면을 먼저 둘러봐요. 로그인 없이, 저장되지 않아요.' : '예시 현장으로 먼저 써 봐요. 저장되지 않아요.') + '</span></div></button>' : '') +
-      // 새 구조 화면이 같이 실린 판(FILES.cd)에서만: 메인 첫 화면에서 새 구조 화면(?cd=1)으로 가는 단추 — 기본 화면은 그대로
+
       (W.__SL && W.__SL.F && W.__SL.F.cd ? '<button type="button" class="st-ch" id="st-cd">' + ic(IC.go) + '<div><b>구글 계정으로 시작(시험판)</b><span>시험판이에요. 자료는 내 구글 드라이브에 저장돼요. 오류는 알려 주세요.</span></div></button>' : '') +
       (LCOK() ? '<button type="button" class="st-ch" id="st-re">' + ic(IC.back) + '<div><b>폰 백업 파일로 되살리기</b><span>로그인 없이 쓰던 현장을 백업 파일로 이 폰에 되살려요.</span></div></button>' : '') +
       '<button type="button" class="st-ch" id="st-help">' + ic(IC.help) + '<div><b>도움말</b><span>자주 묻는 질문과 문의 방법이에요.</span></div></button>' +
-      bookLink() + storeHtml());   // (13d) 고르는 칸 목록 맨 끝 = 1권 링크, 그 아래는 스토어 안내 줄(고르는 칸 아님)
+      bookLink() + storeHtml());
     iosHint();
     adLine();
-    on('st-demo', function () { S.demo('admin'); });   // 둘러보기는 관리자 화면부터(직원 화면은 아래 띠의 단추로)
+    on('st-demo', function () { S.demo('admin'); });
     on('st-quick', function () { BACK.push(choices); if (IAB.on()) iabGate(); else quick(); });
     if (LCOK()) lcOld(function (o) { var b = D.getElementById('st-lcold'); if (!b || !o) return;
       b.innerHTML = '<button type="button" class="st-ch" id="st-lco">' + ic(IC.back) + '<div><b>이 폰에 저장된 현장 열기</b><span>' + esc(o.site || '내 현장') + (o.moved ? ' · 구글 현장으로 옮긴 자료예요' : ' · 이 폰 안에 있어요') + '</span></div></button>';
       on('st-lco', function () { S.lss('sl:lc', { m: 'team', k: '' }); location.replace(location.pathname); }); });
     on('st-re', function () { BACK.push(choices); restore(); });
     on('st-help', function () { location.assign('help.html'); });
-    on('st-cd', function () { location.assign(location.pathname + '?cd=1'); });   // (O164) rt.js 가 ?cd=1 을 기억(sl:cd) → 새 구조 화면
+    on('st-cd', function () { location.assign(location.pathname + '?cd=1'); });
   }
-  // v12.55 아이폰 사파리에서만, 한 번만: 홈 화면에 추가 안내 (안드로이드 앱·컴퓨터·이미 홈 화면에서 연 경우에는 안 보임)
+
   function iosHint() {
     try {
       var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in D);
@@ -156,7 +156,7 @@
       b.querySelector('button').onclick = function () { b.remove(); }; D.body.appendChild(b);
     } catch (e) {}
   }
-  // ----- 폰 안 현장 백업 파일로 되살리기 (폰 안 모드가 실린 판에서만) -----
+
   function restore() {
     root('<b>폰 백업 파일로 되살리기</b>',
       '<div class="sl-c"><b>폰 안 현장 백업 파일이 있어요</b><div class="sl-m">로그인 없이 쓰던 현장을 ‘파일로 백업 받기’로 받아 둔 파일(시설ERP_폰백업_…json 또는 SisulERP_phone_backup_…json)로 이 폰에 되살려요.</div><button type="button" class="sl-g" id="st-lcr">백업 파일로 되살리기</button></div>' +
@@ -164,14 +164,14 @@
     on('st-lcr', function () { S.lss('sl:lc', { m: 'team', k: '', restore: 1 }); location.replace(location.pathname); });
     on('st-back', function () { W.facBack() || choices(); });
   }
-  // ----- v12.61 바로 시작 (로그인 없이 이 폰에) -----
-  //  (12/21 H83) 폰 안 모드는 보조 서버가 일을 처리(엔진은 폰으로 안 보냄) — 서버 주소는 이 쪽의 보안 설정(CSP)에 적힌 보조 서버 주소. 개발판은 예전 체험 엔진 길
+
+
   function lcSrv() { try { var u = typeof W.__LCSRV === 'string' ? W.__LCSRV : ''; if (!u) { var mt = D.querySelector('meta[http-equiv="Content-Security-Policy"]'), m = /https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.run\.app(?=[\s;]|$)/.exec(mt ? mt.getAttribute('content') || '' : ''); if (m) u = m[0]; } return /^(https:\/\/[a-z0-9.-]+|http:\/\/127\.0\.0\.1:\d+)$/.test(u); } catch (e) { return false; } }
-  //  (12/22 H91) 폰 안 모드로 새로 시작하는 입구([바로 시작]·#start=quick)는 뺌.
-  //   이미 이 폰에 폰 안 현장이 있는 사람은 그대로 열리고(rt.js sl:lc), 고르기 화면의 '이 폰에 저장된 현장 열기'·'폰 백업 파일로 되살리기'도 남김 — 그 자료 처리는 따로 정함
+
+
   var LCNEW = false;
   function LCOK() { try { var F = W.__SL.F || {}; return !!(F.lc && ((F.demo && W.Worker) || (lcSrv() && W.fetch)) && W.indexedDB); } catch (e) { return false; } }
-  // 이 기기에 폰 안 현장 자료가 있나 (저장소를 만들지 않게 같은 이름·버전·저장소로 엶)
+
   function lcOld(cb) {
     try {
       var r = W.indexedDB.open('sisulerp-local', 1);
@@ -187,12 +187,12 @@
       };
     } catch (e) { cb(null); }
   }
-  function iabGate() {   // 인앱 브라우저에서 폰 안 현장을 새로 만들기 전에 한 번 더 (계속하기는 됨)
+  function iabGate() {
     root('<b>바로 시작</b>', '<div class="sl-c"><b>' + esc(IAB.msg()) + '</b><div class="sl-m">폰 안 현장 자료는 이 브라우저 저장소에 쌓여요. 앱 안 브라우저는 저장소가 지워지거나 백업 파일을 저장하지 못할 수 있어요.</div><div class="st-iab-b" style="margin-top:12px">' + IAB.btns() + '</div></div>' +
       '<button type="button" class="sl-g" id="st-iabgo">그래도 여기서 계속</button>');
     IAB.wire(D.getElementById('sl')); on('st-iabgo', function () { BACK.push(iabGate); quick(); });
   }
-  var JOBS = ['시설·소방', '전기·기계', '소장', '경비', '미화', '사무·경리'];   // v12.67 주로 하는 일 → 앱 홈의 직급 화면(기존 uim) 한 번 고름
+  var JOBS = ['시설·소방', '전기·기계', '소장', '경비', '미화', '사무·경리'];
   var TYPES = ['임대형 건물', '분양 아파트', '오피스텔·상가', '업무시설·통건물', '창고·물류', '본사·지부 (현장 관리)', '일반 회사·팀 (시설 아님)', '직접 고르기'];
   function quick() {
     var iosTab = (function () { var ua = navigator.userAgent || ''; return (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in D)) && !navigator.standalone && !(W.matchMedia && W.matchMedia('(display-mode: standalone)').matches); })();

@@ -1,15 +1,15 @@
-/* 시설ERP 폰 안 모드 (lc.js) — v12.61 '처음엔 로그인 없이 바로 쓰기'
- *  · 구글 로그인·설치 없이 이 기기 안에서 내 현장을 돌림: 체험과 같은 체험 워커 + 같은 엔진, mode 'local'
- *  · 자료는 이 기기 IndexedDB 에만 (워커가 요청마다 바뀐 파일만 한 번에 저장하고, 저장이 끝난 뒤 화면에 답함)
- *  · 잃어버림 대비: 홈 안내(이 폰에만 있어요 · 마지막 백업), 설정 '파일로 백업 받기 / 파일에서 되돌리기', 7일 넘게 백업이 없으면 알림
- *  · 구글 계정 연결: 기존 설치 길로 구글 현장을 만들고 링크를 열면 여기서 자료를 옮김(server_v184 lcMove) → 줄 수가 맞을 때만 '옮김' 표시(지우지 않음)
- *  · rt.js 가 이 기기에 'sl:lc' 가 있을 때만 받음. 체험·업체 화면 중에는 conn() 이 null 이라 끼어들지 않음
- */
+
+
+
+
+
+
+
 (function () {
   'use strict';
   var W = window, D = document, S = W.__SL, F = S.F || {}, LK = 'sl:lc', CK = 'sl:conn', LCU = 'https://local.invalid/exec', DAY = 864e5;
   function lsg(k) { try { var v = W.localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
-  // v12.67 처음 화면으로: 주소의 # 만 바꾸면(같은 주소) 다시 읽지 않아 되살리기 화면에 그대로 남던 것 → # 을 바꾼 뒤 한 번 새로 읽음
+
   function goStart(h) { try { location.replace(location.pathname + '#start=' + h); } catch (e) {} setTimeout(function () { location.reload(); }, 30); }
   function lss(k, v) { try { if (v == null) W.localStorage.removeItem(k); else W.localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function ssg(k) { try { var v = W.sessionStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
@@ -24,12 +24,12 @@
   function ios() { var ua = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in D); }
   function standalone() { return !!(navigator.standalone || (W.matchMedia && W.matchMedia('(display-mode: standalone)').matches)); }
   var M = lsg(LK) || {};
-  function demoOrVend() { return !!(ssg('sl:demo') || ssg('sl:vend')); }
+  function demoOrVend() { return !!(ssg('sl:demo') || ssg('sl:vend') || ssg('sl:look') || ssg('sl:cdtour')); }
   function conn() { if (demoOrVend() || !okKey(M.k)) return null; return { u: LCU, k: M.k, m: M.m === 'admin' ? 'admin' : 'team', v: '' }; }
 
-  // ----- 워커 (개발판) · 서버 길 (공개판 — 12/21 H83: 엔진은 폰으로 내려보내지 않고 보조 서버가 돌림) -----
+
   var WK = null, Q = {}, N = 0, INIT = null, INFO = null, HALT = false;
-  var SRV = srvUrl();   // 서버 주소가 있으면 서버 길, 없으면(개발판) 예전 워커 길
+  var SRV = srvUrl();
   var SRVNOTE = '처리할 때 잠깐 서버를 거치고 저장하지 않아요.';
   function eng() { return F.demo ? F.demo.e : ''; }
   function wmsg(m, ms) {
@@ -45,7 +45,7 @@
     if (!SRV) { try { WK = new Worker(F.demo.w); } catch (e) { return (INIT = Promise.reject(new Error('noworker'))); }
       WK.onmessage = function (e) { var d = e.data || {}, f = Q[d.id]; if (f) { delete Q[d.id]; f(d); } }; }
     INIT = wmsg({ op: 'init', engine: eng(), mode: 'local', create: create || null, eb: F.demo ? F.demo.n || 0 : 0, restoreOnly: !!ro }, 180000).then(function (d) {
-      INFO = d.r || {}; var x = INFO.info; if (x && typeof x === 'object' && x !== INFO) Object.keys(x).forEach(function (k) { if (!(k in INFO)) INFO[k] = x[k]; });   // 마지막 백업·옮김 날짜를 바로 읽게 펼침
+      INFO = d.r || {}; var x = INFO.info; if (x && typeof x === 'object' && x !== INFO) Object.keys(x).forEach(function (k) { if (!(k in INFO)) INFO[k] = x[k]; });
       return INFO; });
     return INIT;
   }
@@ -63,8 +63,8 @@
   function flush() { if (SRV) { if (FM && !HALT && !TAKEN) commitNow().catch(function () {}); return; } if (WK && INFO && !INFO.empty && !HALT) { try { WK.postMessage({ op: 'flush', id: 0 }); } catch (e) {} } }
   W.__LCP = { u: LCU, conn: conn, post: post, info: function () { return INFO; }, op: function (m) { return wop(m); }, srv: !!SRV };
 
-  // ----- 서버 길: 자료는 이 기기 저장소(sisulerp-local)에 두고, 일할 때마다 '요청 + 이 기기 자료'를 보내 '답 + 바뀐 파일'만 받아 여기에 씀 -----
-  //  서버는 자료를 저장하지 않음(요청이 끝나면 버림). 사진·파일 바이트는 서버가 달라고 할 때만 보냄
+
+
   function srvUrl() {
     var u = '';
     try { if (typeof W.__LCSRV === 'string') u = W.__LCSRV; } catch (e) {}
@@ -95,7 +95,7 @@
   }
   function idbMeta() { return new Promise(function (ok, bad) { var o = {}, c = LDB.transaction('meta', 'readonly').objectStore('meta').openCursor(); c.onerror = function () { bad(c.error); }; c.onsuccess = function () { var cur = c.result; if (!cur) return ok(o); o[String(cur.key)] = cur.value; cur.continue(); }; }); }
   function idbPutMeta(o) { var tx = LDB.transaction('meta', 'readwrite'), s = tx.objectStore('meta'); Object.keys(o).forEach(function (k) { if (o[k] === undefined) s.delete(k); else s.put(o[k], k); }); return txDone(tx); }
-  function idbReplace(keepBak) {   // 지금 자료를 통째로 바꿈 (되살리기·지우기). 바꾸기 전 글 파일은 bak 으로
+  function idbReplace(keepBak) {
     return idbAll('f').then(function (cur) {
       var tx = LDB.transaction(['f', 'bak', 'meta'], 'readwrite'), fs = tx.objectStore('f'), bs = tx.objectStore('bak');
       if (keepBak && Object.keys(cur).length) { bs.clear(); Object.keys(cur).forEach(function (k) { if (typeof cur[k] === 'string') bs.put(cur[k], k); }); tx.objectStore('meta').put(Date.now(), 'bakAt'); }
@@ -104,7 +104,7 @@
     });
   }
   function idbSnapBak() { return idbAll('f').then(function (cur) { var tx = LDB.transaction(['bak', 'meta'], 'readwrite'), bs = tx.objectStore('bak'); bs.clear(); Object.keys(cur).forEach(function (k) { if (typeof cur[k] === 'string') bs.put(cur[k], k); }); tx.objectStore('meta').put(Date.now(), 'bakAt'); return txDone(tx); }); }
-  // 바뀐 파일만 한 번에 적음. 다른 창이 열었으면(잡은 표시가 다름) 아무것도 안 적고 taken
+
   function commitNow() {
     if (!LDB || !FM) return Promise.resolve({ ok: true });
     if (TAKEN) return Promise.resolve({ taken: true });
@@ -121,12 +121,12 @@
       tx.onabort = function () { if (taken) ok({ taken: true }); else bad(tx.error || new Error('abort')); };
       tx.onerror = function (e) { if (taken) { try { e.preventDefault(); } catch (x) {} } };
     }).then(function (r) { if (r.taken) { TAKEN = true; return r; } GEN++; SAVE_ERR = ''; return r; }, function (e) {
-      list.forEach(function (k) { DIRTY[k] = 1; });   // 다음 저장 때 다시
+      list.forEach(function (k) { DIRTY[k] = 1; });
       SAVE_ERR = /quota/i.test(String(e && (e.name || e.message))) ? 'quota' : String(e && (e.name || e.message) || e).slice(0, 80); return { err: SAVE_ERR };
     });
   }
   function jget(k) { try { return FM && FM[k] != null ? JSON.parse(String(FM[k])) : null; } catch (e) { return null; } }
-  function lcCheck(M) {   // 속성·드라이브 목록·표 파일이 모두 읽혀야 함, 목록의 표마다 파일이 있어야 함
+  function lcCheck(M) {
     var bad = [], j = function (k) { if (!(k in M)) return null; try { return JSON.parse(String(M[k])); } catch (e) { bad.push(k); return null; } };
     var props = j(DATA + '/properties.json'), idx = j(DATA + '/drive.json');
     if (!props || typeof props !== 'object') bad.push('properties'); if (!idx || !idx.root) bad.push('drive');
@@ -142,7 +142,7 @@
       var m = out[id] = { name: e.name, tabs: {} }; (d.sheets || []).forEach(function (s) { m.tabs[s.name] = nonEmpty(s.rows); }); });
     return out;
   }
-  function moveData(dbName) {   // 구글 현장으로 옮길 자료 (demo/lmove.js 와 같은 꼴)
+  function moveData(dbName) {
     var I = jget(DATA + '/drive.json') || {}, props = jget(DATA + '/properties.json') || {}, roleOf = {}, sheets = [], files = [], keep = {};
     ['PANEL_ID', 'TIPS_ID', 'TEAMCW_ID', 'CASE_ID', 'LV_SITE_ID'].forEach(function (k) { if (props[k]) roleOf[props[k]] = k; });
     Object.keys(I).forEach(function (id) { var e = I[id]; if (!e || e.trashed || e.type === 'folder') return;
@@ -154,11 +154,11 @@
     return { v: 1, sheets: sheets, files: files, props: keep, counts: lcCounts(FM) };
   }
   function srvErr(t) { var e = new Error(t); e.srv = 1; return e; }
-  function gz(txt) {   // 보낼 글이 크면 줄여서 보냄(된 브라우저만)
+  function gz(txt) {
     if (!W.CompressionStream || !W.Response || !W.Blob || txt.length < 4096) return Promise.resolve(null);
     try { return new W.Response(new W.Blob([txt]).stream().pipeThrough(new W.CompressionStream('gzip'))).arrayBuffer().then(function (b) { return new Uint8Array(b); }, function () { return null; }); } catch (e) { return Promise.resolve(null); }
   }
-  // 서버에 한 번 보내기. 서버가 사진·파일 바이트를 달라고 하면(need) 그것만 더 붙여 다시 보냄
+
   function srvRun(op, extra) {
     var give = {}, round = 0;
     var once = function () {
@@ -200,12 +200,12 @@
     var meta = {}, fresh = true, from = 'f';
     return idbOpen().then(function (db) { LDB = db; return idbMeta(); }).then(function (m) {
       meta = m;
-      if (ro) { LEASE = rid(); return idbPutMeta({ lease: LEASE }).then(function () { FM = {}; return { empty: true, restoreOnly: true }; }); }   // 깨진 자료를 읽지 않고 백업 파일로 바꾸기만
+      if (ro) { LEASE = rid(); return idbPutMeta({ lease: LEASE }).then(function () { FM = {}; return { empty: true, restoreOnly: true }; }); }
       return idbAll('f').then(function (cur) {
         var p = Promise.resolve();
         if (Object.keys(cur).length) {
           fresh = false; FM = cur;
-          if (lcCheck(FM).length) p = idbAll('bak').then(function (bk) {   // 깨짐 → 직전 저장본(글) + 지금 사진 바이트로 되살림
+          if (lcCheck(FM).length) p = idbAll('bak').then(function (bk) {
             var M2 = {}; Object.keys(cur).forEach(function (k) { if (typeof cur[k] !== 'string') M2[k] = cur[k]; }); Object.keys(bk).forEach(function (k) { M2[k] = bk[k]; });
             if (!Object.keys(bk).length || lcCheck(M2).length) { FM = null; throw new Error('broken'); }
             FM = M2; from = 'bak'; return idbReplace(false);
@@ -213,7 +213,7 @@
         } else if (!create) { LEASE = rid(); return idbPutMeta({ lease: LEASE }).then(function () { return { empty: true }; }); }
         return p.then(function () {
           LEASE = rid();
-          if (!fresh && meta.fmt && meta.fmt > 1) throw new Error('newer');   // 더 새 앱이 만든 자료: 덮어쓰지 않음
+          if (!fresh && meta.fmt && meta.fmt > 1) throw new Error('newer');
           return idbPutMeta({ lease: LEASE, fmt: 1, eng: meta.eng || 'srv' });
         }).then(function () {
           GEN = +meta.gen || 0;
@@ -231,7 +231,7 @@
       });
     });
   }
-  function sop(d) {   // 워커의 op 와 같은 일·같은 답 꼴
+  function sop(d) {
     if (d.op === 'init') return sinit(d.create, d.restoreOnly);
     if (!FM) return Promise.reject(new Error('not ready'));
     if (d.op === 'post') { if (TAKEN) return Promise.reject(new Error('taken')); return srvDo('post', { body: d.body }).then(function (j) { return { text: j.text, saveErr: j.saveErr }; }); }
@@ -249,19 +249,19 @@
       if (TAKEN) return Promise.reject(new Error('taken'));
       return lease().then(function () { FM = M3; DIRTY = {}; SINFO = { site: x.site || '' }; return idbReplace(true); }).then(function () { return idbPutMeta({ site: String(x.site || '').slice(0, 60) || undefined }); }).then(function () { return { ok: true, counts: lcCounts(FM) }; });
     }
-    if (d.op === 'wipe') {   // 구글 → 폰 안 내려받기 전에 예전 폰 안 자료 지우기
+    if (d.op === 'wipe') {
       if (TAKEN) return Promise.reject(new Error('taken'));
       return lease().then(function () { FM = {}; DIRTY = {}; return idbReplace(false); }).then(function () { var tx = LDB.transaction('bak', 'readwrite'); tx.objectStore('bak').clear(); return txDone(tx); })
         .then(function () { return idbPutMeta({ created: undefined, lastBackup: undefined, moved: undefined, nudged: undefined, site: undefined, gen: undefined, bakAt: undefined }); }).then(function () { return { ok: true }; });
     }
     return Promise.reject(new Error('모르는 요청'));
   }
-  function smsg(d) {   // 한 번에 하나씩(앞 요청이 쓴 자료 위에서 다음 요청이 돎)
+  function smsg(d) {
     var run = function () { return sop(d).then(function (r) { return d.op === 'post' ? { ok: true, text: r.text, saveErr: r.saveErr } : { ok: true, r: r }; }, function (e) { return { ok: false, error: String(e && e.message || e), srv: e && e.srv ? 1 : 0, taken: TAKEN || (e && e.taken) ? 1 : 0 }; }); };
     var p = SQ.then(run, run); SQ = p.then(function () {}, function () {}); return p;
   }
 
-  // ----- 화면 틀 (연결 전 화면: 만들기·옮기기·되살리기) -----
+
   function root(title, body) {
     var r = D.getElementById('sl'); if (!r) { r = D.createElement('div'); r.id = 'sl'; (D.body || D.documentElement).appendChild(r); }
     try { D.body.style.margin = '0'; } catch (e) {}
@@ -275,8 +275,8 @@
     '@media (prefers-color-scheme:dark){#sl .lc-t td{border-color:var(--g-200,#2a3344)}#sl .lc-ok{color:#6ee7b7}#sl .lc-no{color:var(--c-danger,#fca5a5)}#sl .lc-warn{background:#2a1a0c;border-color:#7c2d12;color:#fed7aa}#sl .lc-step{color:var(--g-500,#9ca3af)}}';
   function style() { if (D.getElementById('lc-css')) return; var st = D.createElement('style'); st.id = 'lc-css'; st.textContent = CSS + APPCSS; (D.head || D.documentElement).appendChild(st); }
   function progress(f) { var b = D.getElementById('sl-pbi'), x = D.getElementById('sl-pb'); var v = Math.round(f * 100); if (b) b.style.width = v + '%'; if (x) x.setAttribute('aria-valuenow', String(v)); }
-  function engineFetch(onp) {   // 처음 한 번 엔진 파일 받는 진행 (받은 파일은 브라우저·서비스 워커 캐시에 남음)
-    if (!W.fetch || !F.demo || SRV) return Promise.resolve();   // 서버 길은 받을 화면 파일이 없음
+  function engineFetch(onp) {
+    if (!W.fetch || !F.demo || SRV) return Promise.resolve();
     return fetch(F.demo.e).then(function (r) {
       if (!r.ok || !r.body || !r.body.getReader) return r.text();
       var rd = r.body.getReader(), got = 0, n = F.demo.n || 0;
@@ -286,9 +286,9 @@
   }
   function failText(e) {
     var m = String(e && e.message || e);
-    if (e && e.srv) return m;   // 서버 길: 인터넷·서버 안내는 그대로
+    if (e && e.srv) return m;
     if (m === 'noworker' && SRV) return '이 브라우저에서는 폰 안 현장을 저장할 수 없어요. 시크릿(사생활 보호) 창이면 일반 창으로 열어 주세요.';
-    if (m === 'noworker' && !F.demo) return '폰 안 현장은 지금 웹 시험판에서는 열 수 없어요. 이 폰에 저장한 자료는 그대로 남아 있어요. [자료 파일로 받기]로 파일을 받아 둘 수 있고, 지금 쓰려면 [처음 화면으로]에서 구글로 시험판을 시작해요.';   // (21x 크롬 48차) 공개판에는 폰 안 화면이 쓰는 파일이 없어 브라우저 탓처럼 읽히던 안내를 바로잡음
+    if (m === 'noworker' && !F.demo) return '폰 안 현장은 지금 웹 시험판에서는 열 수 없어요. 이 폰에 저장한 자료는 그대로 남아 있어요. [자료 파일로 받기]로 파일을 받아 둘 수 있고, 지금 쓰려면 [처음 화면으로]에서 구글로 시험판을 시작해요.';
     if (m === 'noworker' || /blocked|InvalidState|UnknownError|SecurityError/i.test(m)) return '이 브라우저에서는 폰 안 현장을 저장할 수 없어요. 시크릿(사생활 보호) 창이면 일반 창으로 열어 주세요.';
     if (m === 'broken') return '이 폰에 저장된 자료가 깨져서 열지 못했어요. 받아 둔 백업 파일이 있으면 되돌릴 수 있어요.';
     if (m === 'newer') return '더 새 버전의 앱에서 만든 자료예요. 앱을 업데이트한 뒤 열어 주세요.';
@@ -299,7 +299,7 @@
   function clearBoots() { var ks = []; try { for (var i = 0; i < W.localStorage.length; i++) ks.push(W.localStorage.key(i)); } catch (e) {} ks.forEach(function (k) { if (/^sl:boot:/.test(k)) lss(k, null); }); }
   function persist() { try { if (navigator.storage && navigator.storage.persist) return navigator.storage.persisted().then(function (p) { return p || navigator.storage.persist(); }).catch(function () { return false; }); } catch (e) {} return Promise.resolve(false); }
 
-  // ----- 처음 만들기 / 다시 열기 (열쇠가 아직 없을 때) -----
+
   function prepare() {
     style();
     root('시설ERP', '<div class="sl-c"><b>' + (M.create ? '내 현장을 이 폰에 만들고 있어요' : '이 폰의 현장을 열고 있어요') + '</b><div class="sl-m">' + (SRV ? '자료는 이 폰 안에만 저장돼요. ' + SRVNOTE : '처음 한 번만 화면 파일을 받아요. 자료는 이 폰 안에만 저장돼요.') + '</div><div id="sl-pb" class="sl-pb" role="progressbar" aria-label="준비" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="sl-pbi"></i></div><div class="sl-m" id="sl-pbt" aria-live="polite">' + (SRV ? '준비하는 중' : '화면 파일 받는 중') + '</div></div>');
@@ -309,7 +309,7 @@
       return init(M.create);
     }).then(function (r) {
       if (r.empty) return empty();
-      return (r.admin ? Promise.resolve(r) : wop({ op: 'keys' })).then(function (ks) {   // 서버 길: 이미 있는 자료는 열쇠를 서버에서 한 번 읽음
+      return (r.admin ? Promise.resolve(r) : wop({ op: 'keys' })).then(function (ks) {
       M.k = M.m === 'admin' ? ks.admin : ks.owner; delete M.create; delete M.restore; if (!okKey(M.k)) throw new Error('현장 열쇠를 읽지 못했어요'); lss(LK, M);
       var c = conn();
       return post({ kind: 'boot', k: c.k, m: c.m, v: '', stay: 0 }).then(function (j) {
@@ -320,7 +320,7 @@
       });
     }).catch(function (e) { fail(e); });
   }
-  //  (21x 크롬 48차) 폰 안 현장 자료를 그대로 파일로(기기 저장소 sisulerp-local 을 읽기만 — 바꾸지 않음). 화면 파일 없이도 됨
+
   function lcDump(msg) {
     var say = function (t) { if (msg) msg.textContent = t; };
     var b64 = function (u) { var s2 = '', i; for (i = 0; i < u.length; i += 8192) s2 += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s2); };
@@ -359,7 +359,7 @@
     on('lc-dump', function () { lcDump(D.getElementById('lc-dm')); });
     on('lc-home', function () { if (!okKey(M.k)) lss(LK, null); goStart('choose'); });
   }
-  function empty() {   // 표시는 있는데 자료가 없음 (브라우저가 지웠거나 앱 데이터를 지움)
+  function empty() {
     root('시설ERP', '<div class="sl-c"><b>이 폰에 저장된 현장 자료가 없어요</b><div class="sl-m">브라우저나 폰이 저장 공간을 정리하면서 지웠거나, 앱 데이터를 지운 것 같아요. 받아 둔 백업 파일이 있으면 그대로 되살릴 수 있어요.</div>' +
       '<button type="button" id="lc-rf">백업 파일에서 되돌리기</button><button type="button" class="sl-g" id="lc-new">새로 시작하기</button><button type="button" class="sl-g" id="lc-home">처음 화면으로</button></div>');
     on('lc-rf', function () { restorePick(true); });
@@ -367,12 +367,12 @@
     on('lc-home', function () { lss(LK, null); goStart('choose'); });
   }
 
-  // ----- 백업 파일 받기 / 되돌리기 -----
-  // 파일 이름: 앱은 한글 이름 그대로(다운로드/시설ERP), 브라우저는 영문(크롬이 한글 이름을 'download' 로 바꾸는 경우가 있어서)
-  // v12.67 백업 파일 이름: 사람이 알아보게 '시설ERP백업_현장이름_2026-12-06.json' (못 쓰는 글자 뺌, 이름이 비면 생략). 되살리기는 이름이 아니라 내용(app·f)으로 고름 → 옛 이름도 그대로 됨
+
+
+
   function fname(site) { var d = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), nm = String(site || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
     return '시설ERP백업_' + (nm ? nm + '_' : '') + d + '.json'; }
-  // iab = 인앱 브라우저(카카오톡·네이버·인스타그램·페이스북·라인 등): 내려받기·공유가 막히는 곳이 많음 → 사파리·크롬에서 열도록 안내
+
   function iab() { return /KAKAOTALK|NAVER\(inapp|NAVER\/|Instagram|FBAN|FBAV|FB_IAB|\bLine\/|DaumApps/i.test(navigator.userAgent || '') && !W.FacAndroid; }
   function mobile() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || ios(); }
   function copyUrl() { var u = location.origin + location.pathname; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('주소를 복사했어요. ' + (ios() ? '사파리' : '크롬') + ' 주소 칸에 붙여 넣어 주세요', 6000); }, function () { W.prompt('이 주소를 복사해 ' + (ios() ? '사파리' : '크롬') + '에서 열어 주세요', u); }); }
@@ -381,7 +381,7 @@
   function stamp() {
     return wop({ op: 'meta', set: { lastBackup: Date.now() } }).then(function (m) { if (INFO) INFO.lastBackup = m.lastBackup; paint(); });
   }
-  function bkAsk(txt, name, how) {   // 저장했는지 사용자가 답해야 '마지막 백업'을 찍음 (내려받기는 저장 여부를 알 수 없음)
+  function bkAsk(txt, name, how) {
     var old = D.querySelector('.lc-bk'); if (old) old.remove();
     var b = D.createElement('div'); b.className = 'lc-sheet lc-bk'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', '백업 파일 저장 확인');
     b.innerHTML = '<b>백업 파일을 저장했나요?</b><div class="lc-bkn">' + esc(name) + ' · ' + Math.max(1, Math.round(txt.length / 1024)) + 'KB' + (how ? ' · ' + esc(how) : '') + '</div>' +
@@ -396,14 +396,14 @@
   function backup() {
     toast('백업 파일을 만들고 있어요', 20000);
     return wop({ op: 'backup' }, 120000).then(function (x) {
-      var txt = JSON.stringify(x), name = fname(x.site);   // 저장 형식(내용)은 그대로
-      if (W.FacAndroid && W.FacAndroid.saveFile) {   // 우리 안드로이드 앱: 다운로드/시설ERP 폴더에 실제로 씀(안드로이드 10+) → 바로 찍음
+      var txt = JSON.stringify(x), name = fname(x.site);
+      if (W.FacAndroid && W.FacAndroid.saveFile) {
         var ok = false; try { var bb = new TextEncoder().encode(txt), s = '', CH = 0x8000; for (var i = 0; i < bb.length; i += CH) s += String.fromCharCode.apply(null, bb.subarray(i, i + CH)); ok = !!W.FacAndroid.saveFile(name, 'application/json', btoa(s)); } catch (e) { ok = false; }
         if (!ok) throw new Error('파일을 저장하지 못했어요. 폰 저장 공간을 확인해 주세요');
         return stamp().then(function () { toast('백업 파일을 저장했어요 (' + name + ' · 다운로드/시설ERP 폴더). 폰 밖(PC·메일·드라이브)에도 한 부 옮겨 두세요', 7000); });
       }
       var file = null; try { file = new File([txt], name, { type: 'application/json' }); } catch (e) {}
-      // 폰 브라우저: 공유 창(파일에 저장·드라이브·메일)을 먼저. 끝까지 고르면 바로 찍음, 취소·실패면 찍지 않음
+
       if (file && mobile() && navigator.canShare && navigator.share) { var can = false; try { can = navigator.canShare({ files: [file] }); } catch (e) {}
         if (can) return navigator.share({ files: [file], title: name }).then(function () { return stamp().then(function () { toast('백업 파일을 보냈어요. 저장한 곳을 기억해 두세요', 6000); }); }, function (e) {
           if (e && e.name === 'AbortError') { toast('저장을 취소했어요. 마지막 백업 날짜는 그대로예요', 5000); return; }
@@ -413,10 +413,10 @@
       dl(txt, name); bkAsk(txt, name, ios() ? '파일 앱 › 다운로드' : '다운로드 폴더');
     }).catch(function (e) { toast(String(e && e.message || '백업 파일을 만들지 못했어요'), 6000); });
   }
-  function dl(txt, name) {   // 내려받기 (octet-stream: 브라우저가 글자 미리보기로 열지 않고 파일로 받게)
+  function dl(txt, name) {
     var blob = new Blob([txt], { type: 'application/octet-stream' }), a = D.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.rel = 'noopener'; D.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
   }
-  // 인앱 브라우저면 폰 안 모드 홈 맨 위에 한 줄 띠 (start.js 처음 화면 띠와 같은 글·단추). 닫으면 이 세션 동안만 숨김 → 자료가 있으니 다음에 다시 보임
+
   function iabName(ua) { ua = ua == null ? (navigator.userAgent || '') : ua; var L = [[/KAKAOTALK/i, '카카오톡'], [/NAVER\(inapp|NAVER\//, '네이버 앱'], [/Instagram/, '인스타그램'], [/FBAN|FBAV|FB_IAB/, '페이스북'], [/\bLine\//, '라인'], [/DaumApps/, '다음 앱']]; for (var i = 0; i < L.length; i++) if (L[i][0].test(ua)) return L[i][1]; return '앱'; }
   function iabOpen(ua, u) { ua = ua == null ? (navigator.userAgent || '') : ua; if (/KAKAOTALK/i.test(ua)) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(u); if (/Android/i.test(ua)) return 'intent://' + u.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; return ''; }
   function inAppBar() {
@@ -434,7 +434,7 @@
       var f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
       var rd = new FileReader(); rd.onload = function () {
         var x = null; try { x = JSON.parse(String(rd.result)); } catch (e) {}
-        x = fromDump(x);   // [자료 파일로 받기] 파일도 같은 꼴로
+        x = fromDump(x);
         if (!x || x.app !== '시설ERP 폰 안 현장' || !x.f) { alertMsg('시설ERP 폰 안 현장 백업 파일이 아니에요. 구글 현장의 ‘전체 백업’ 파일은 구글 현장 설정에서 되돌려 주세요.'); return; }
         var q = '‘' + (x.site || '현장') + '’ 백업(' + ymd(x.at) + ', 기록 ' + sumRows(x.counts) + '줄)으로 ' + (pre ? '되살릴까요?' : '지금 이 폰의 자료를 바꿀까요? 지금 자료는 직전 저장본으로 한 번 남겨 둬요.');
         ask(q).then(function (yes) { if (!yes) return;
@@ -446,7 +446,7 @@
     };
     inp.click();
   }
-  //  [자료 파일로 받기](lcDump) 파일 = 기기 저장소를 그대로 뜬 것 → 백업 파일 꼴로 바꿈 (바이트는 {$b64} → {b})
+
   function fromDump(x) {
     if (!x || x.kind !== 'sisulerp-local-dump' || !x.stores || !Array.isArray(x.stores.f)) return x;
     var f = {}, M2 = {}, meta = {};
@@ -455,7 +455,7 @@
     return { app: '시설ERP 폰 안 현장', v: 1, fmt: 1, at: Date.parse(x.at) || Date.now(), site: typeof meta.site === 'string' ? meta.site : '', counts: lcCounts(M2), f: f };
   }
   function ask(q) {
-    var box = D.querySelector('#sl .sl-c');   // 연결 전 화면(깨짐·비었음·옮기기)은 앱 화면 위에 덮여 있어서, 앱의 확인 창이 그 아래로 숨음 → 같은 화면 안에서 물음
+    var box = D.querySelector('#sl .sl-c');
     if (box && D.getElementById('sl').getClientRects().length) return new Promise(function (ok) {
       var d = D.createElement('div'); d.className = 'lc-ask'; d.setAttribute('role', 'alertdialog');
       d.innerHTML = '<div class="sl-m" style="color:inherit;font-weight:600;margin-top:12px">' + esc(q) + '</div><button type="button" class="lc-y">네, 할게요</button><button type="button" class="sl-g lc-n">취소</button>';
@@ -466,7 +466,7 @@
   }
   function alertMsg(t) { if (typeof W.toast === 'function' && D.getElementById('toast')) return toast(t, 7000); var m = D.querySelector('#sl [role=alert]'); if (m) m.textContent = t; else W.alert(t); }
 
-  // ----- 구글 현장으로 옮기기 -----
+
   function target() {
     var h = location.hash || '', t = null;
     if (/[#&]u=/.test(h) && /[#&]k=/.test(h)) {
@@ -549,8 +549,8 @@
       });
   }
 
-  // ----- v12.62 구글 현장 → 폰 안으로 내려받기 (lcMove 의 반대: 구글 엔진 lcPull 로 읽고, 이 기기 엔진의 lcMove 로 씀) -----
-  //  · 구글 쪽에는 아무것도 쓰지 않음 · 이 기기에 이미 폰 안 자료가 있으면 먼저 묻고(백업 받기 → 지우고 받기) · 끝나면 탭마다 줄 수를 맞춰 보여 줌
+
+
   function reinit(create) { try { if (WK) WK.terminate(); } catch (e) {} WK = null; INIT = null; INFO = null; return init(create); }
   function lpost(act, p) {
     return wmsg({ op: 'post', engine: eng(), mode: 'local', body: { kind: 'api', fn: 'appApi', args: [INFO.admin, act, p] } }, 120000).then(function (d) {
@@ -567,7 +567,7 @@
     on('lc-pl', function () { runPull(t, !!(D.getElementById('lc-ph') || {}).checked); });
     on('lc-pc', pullCancel);
   }
-  function pullIds(books, files) {   // 표 글에 번호가 나오는 현장 폴더 파일 + 드라이브 주소 꼴 번호
+  function pullIds(books, files) {
     var s = JSON.stringify(books), o = {}, re = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&(?:amp;)?)?id=)([\w-]{20,})/g, m;
     (files || []).forEach(function (f) { if (f && f.id && String(f.id).length >= 10 && s.indexOf(f.id) >= 0 && (f.size || 0) <= 20e6) o[f.id] = 1; });
     while ((m = re.exec(s))) o[m[1]] = 1; return Object.keys(o);
@@ -649,7 +649,7 @@
       });
   }
 
-  // ----- 앱 화면 안: 홈 안내 · 설정 카드 · 저장 오류 · 다른 창 · 7일 알림 · 안 되는 입구 숨기기 -----
+
   var APPCSS = '.lc-card{border:2px solid var(--c-pri,#0f766e)!important}.lc-card b{font-size:16px}.lc-card .lc-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.lc-card .lc-row button{flex:1 1 140px;min-height:44px}' +
     '.lc-bar{position:fixed;left:0;right:0;top:0;z-index:10040;background:#b91c1c;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px 16px;display:flex;gap:8px;align-items:center;font:600 14px/1.4 SisulSans,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}.lc-bar span{flex:1}.lc-bar button{min-height:44px;border:0;border-radius:10px;background:#fff;color:#b91c1c;font:inherit;padding:0 12px}' +
     '.lc-sheet{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10030;background:var(--card,#fff);color:var(--g-900,#111827);border:1px solid var(--g-300,#d1d5db);border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.16);font:15px/1.5 SisulSans,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}.lc-sheet b{display:block;font-size:16px;margin-bottom:4px}.lc-sheet .lc-row{display:flex;gap:8px;margin-top:12px}.lc-sheet button{flex:1;min-height:44px;border:0;border-radius:12px;font:inherit;font-weight:600;background:var(--g-100,#f3f4f6);color:var(--g-900,#111827)}.lc-sheet button.p{background:var(--c-pri,#0f766e);color:#fff}' +
@@ -667,7 +667,7 @@
       '<div class="lc-row"><button type="button" class="lc-b1">파일로 백업 받기</button>' + (full ? '<button type="button" class="m lc-b2">파일에서 되돌리기</button>' : '') + '<button type="button" class="m lc-b3">구글 계정 연결</button></div>' +
       (full ? '<div class="mt lc-st" style="margin-top:10px;line-height:1.55"></div>' : '');
   }
-  // 단추는 문서 한 곳에서 받음 (화면 코드가 설정 칸을 innerHTML 로 다시 그려도 그대로 동작)
+
   function wire() {}
   D.addEventListener('click', function (e) {
     var t = e.target && e.target.closest && e.target.closest('.lc-card .lc-b1,.lc-card .lc-b2,.lc-card .lc-b3'); if (!t) return;
@@ -696,7 +696,7 @@
     });
   }
   function paint() { [].forEach.call(D.querySelectorAll('.lc-card .lc-last'), function (x) { x.textContent = lastText(); }); okMark(); }
-  // v12.67 홈 카드: 7일 안에 백업했으면 한 줄로 작게(설명 숨김), 백업 전·7일 지남이면 지금처럼 크게
+
   function okMark() { var lb = INFO && INFO.lastBackup, ok = !!(lb && !(INFO && INFO.moved) && Date.now() - lb < 7 * 864e5); [].forEach.call(D.querySelectorAll('#p-home .lc-card'), function (c) { c.classList.toggle('lc-ok', ok); }); }
   var saveBar = null;
   function saveState(err) {
@@ -724,7 +724,7 @@
     bs[0].onclick = function () { done(); backup(); }; bs[1].onclick = done;
     D.body.appendChild(b);
   }
-  function connectGoogle() {   // (12/20 H60) 구글 계정 연결 = 새 구조 구글 로그인(예전 설치 길은 없앰)
+  function connectGoogle() {
     var ov = D.createElement('div'); ov.className = 'sl-lg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = '<div class="sl-lg-h"><b>구글 계정 연결</b><button type="button" aria-label="닫기">닫기</button></div><div class="sl-lg-b" style="overflow:auto;padding:16px;font-size:15px;line-height:1.6">' +
       '<p style="margin:0 0 8px">구글 계정으로 시작하면 업무 자료가 내 구글 드라이브의 앱 전용 공간에 저장되고, 맞교대·직원 초대·메일 알림·캘린더·회사 PC 업로드·백업이 모두 돼요.</p>' +
@@ -736,8 +736,8 @@
     q('.lc-x1', backup);
     q('.lc-x2', function () { flush(); location.assign(location.pathname + '?cd=1'); });
   }
-  W.__LCP.connect = connectGoogle;   // v12.62 sub.js 구독 안내의 '구글 계정 연결하기'
-  // 기기 안 파일(사진·첨부) 열기: 드라이브 주소·기기 안 주소 → 워커에서 꺼내 이 화면에서 보여 줌
+  W.__LCP.connect = connectGoogle;
+
   function fileId(u) { var m = /drive\.google\.com\/file\/d\/([\w-]{10,})/.exec(u) || /local\.invalid\/files\/([\w-]{10,})/.exec(u) || /[?&]id=([\w-]{10,})/.exec(/drive\.google\.com/.test(u) ? u : ''); return m ? m[1] : ''; }
   function showFile(id) {
     wop({ op: 'file', fid: id }).then(function (f) {
@@ -768,10 +768,10 @@
     W.open = function (url, t) { try { if (conn() && navLocal(url)) return W; } catch (e) {} return oo.apply(W, arguments); };
     D.addEventListener('click', function (e) { if (!conn()) return; var a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented) return; if (navLocal(a.getAttribute('href'))) e.preventDefault(); }, true);
   }
-  // 안 되는 입구 숨기기: 팀 화면 '팀' 탭(직원 초대) · 이 기기 연결 지우기 · 구글 드라이브 전체 백업 카드 · 구독·푸시·회사 PC·업체 링크 카드 (글자로 찾음)
+
   var HIDE_RE = /^(구독|요금|앱 푸시|푸시 알림|회사 PC|PC 업로드|업무일지 자동 업로드|점검 업체|업체 링크|직원 초대|팀원 초대|내 폰 옮기기|이 기기 연결|본사|커넥트|AI 연결|AI 도움|설정 백업·복원|하자 접수)/;
   function hideCards() {
-    var tv = D.getElementById('terms-ov');   // 첫 실행 이용 안내: 폰 안 모드의 저장 위치를 한 줄 덧붙임 (안내 글 자체는 store/ 수정안대로 승인 뒤 바꿈)
+    var tv = D.getElementById('terms-ov');
     if (tv && !tv.querySelector('.lc-tn')) { var bt = tv.querySelector('button'), n = D.createElement('div'); n.className = 'lc-tn'; n.style.cssText = 'margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--c-ok-bg,#ecfdf5);color:#065f46;font-size:var(--fs-body,15px);line-height:1.5'; n.textContent = '지금은 로그인 없이 쓰는 ‘폰 안 현장’이라 자료가 이 폰 안에만 저장돼요. 구글 계정을 연결하면 내 구글 계정으로 옮겨요.'; if (bt && bt.parentNode) bt.parentNode.insertBefore(n, bt); }
     [].forEach.call(D.querySelectorAll('#p-set .card,#p-set .it,#p-ctl .card,#p-ctl .it,#p-help .card'), function (c) {
       if (c.classList.contains('lc-card') || c.classList.contains('lc-hide')) return;
@@ -787,13 +787,13 @@
     INIT && INIT.then(function () { paint(); setTimeout(nudge, 2500); }, function () {});
   }
 
-  // ----- 시작 -----
+
   W.addEventListener('pagehide', flush);
   D.addEventListener('visibilitychange', function () { if (D.visibilityState === 'hidden') flush(); });
   var h = location.hash || '';
   if (/[#&](demo|vendors|clear)(=|&|$)/.test(h) || /[#&]m=vendor/.test(h) || demoOrVend()) { S.boot(); return; }
   if (/^#start=/.test(h)) { S.boot(); return; }
-  if (M.pull && !okKey(M.k)) { var pt = ssg('sl:lcpull'); if (pt && pt.u && okKey(pt.k)) { pullScreen(pt); return; } lss(LK, null); S.boot(); return; }   // v12.62 구글 → 폰 안
+  if (M.pull && !okKey(M.k)) { var pt = ssg('sl:lcpull'); if (pt && pt.u && okKey(pt.k)) { pullScreen(pt); return; } lss(LK, null); S.boot(); return; }
   var t = target();
   if (t && !(INFO && INFO.moved)) {
     if (!okKey(M.k)) { sss('sl:lcmv', null); lss(LK, null); S.boot(); return; }

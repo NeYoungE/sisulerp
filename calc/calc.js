@@ -1,8 +1,8 @@
-/* 시설 계산기 (브라우저에서만 계산 — 바깥 호출 없음) */
+
 (function () {
   'use strict';
   var AW = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300];
-  var BR = [15, 16, 20, 25, 30, 32, 40, 50, 60, 63, 75, 80, 100, 125,   /* (12/21) 현장에 흔한 IEC 계열(16·25·32·63·80 A, 소형 배선용 차단기)도 넣음 */ 150, 175, 200, 225, 250, 300, 350, 400, 500, 600, 630, 700, 800, 1000, 1200];
+  var BR = [15, 16, 20, 25, 30, 32, 40, 50, 60, 63, 75, 80, 100, 125,    150, 175, 200, 225, 250, 300, 350, 400, 500, 600, 630, 700, 800, 1000, 1200];
   function vdrop(k, l, i, a) { return k * l * i / (1000 * a); }
   function needA(k, l, i, e) { var x = k * l * i / (1000 * e); for (var j = 0; j < AW.length; j++) if (AW[j] >= x - 1e-9) return { min: x, pick: AW[j] }; return { min: x, pick: 0 }; }
   function loadI(ph, pkw, v, pf) { return pkw * 1000 / ((ph === 3 ? Math.sqrt(3) : 1) * v * pf); }
@@ -14,9 +14,9 @@
   function f(x, d) { return (Math.round(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); }
   function show(el, ok, html) { el.className = 'co' + (ok ? '' : ' bad'); el.innerHTML = html; }
   function bind(form, fn) { form.addEventListener('input', fn); form.addEventListener('change', fn); form.addEventListener('submit', function (e) { e.preventDefault(); fn(); }); fn(); }
-  // 칸마다 맞는 안내 — 빈 칸·숫자 아님·0 이하를 따로 말한다
+
   function raw(id) { return String($(id).value || '').replace(/,/g, '.').replace(/\s/g, ''); }
-  function why(id, name) {   // 0보다 큰 숫자면 '' , 아니면 안내 글
+  function why(id, name) {
     var t = raw(id), x = n(id);
     if (!t) return name[0] + ' 넣어 주세요';
     if (x > 0) return '';

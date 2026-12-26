@@ -16,7 +16,7 @@ function ntfSheet(h) { (typeof phSheet === 'function' ? phSheet : mOpen)(h); }
 function ntfOpen() { ntfCss(); run('datNtf', {}, function (r) { NTF.r = r; NTF.sel = r.preset; NTF.cust = JSON.parse(JSON.stringify(r.m)); ntfDraw(); }); }
 function ntfEst(r, k) { if (r.nomail) return ''; var n = r.est[k] || 0, lim = r.mailLimit, room = Math.max(0, lim - r.reserve); return '<div class="e' + (n > room ? ' w' : '') + '">하루 메일 약 ' + ntfN(n) + '통 (예상치) · 한도 ' + ntfN(lim) + '명' + (n > room ? ' · 한도를 넘을 수 있어요. 넘는 알림은 앱 알림으로만 가요' : '') + '</div>'; }
 function ntfDraw() {
-  var r = NTF.r, h = '<div class="nt-h">알림 방법</div><div class="nt-s">' + (r.nomail ? '무슨 일을 앱 알림으로 받을지 정해요.' : '무슨 일을 메일로 받고, 무슨 일을 앱 알림으로 받을지 정해요.') + '</div>';   // (v206) O64
+  var r = NTF.r, h = '<div class="nt-h">알림 방법</div><div class="nt-s">' + (r.nomail ? '무슨 일을 앱 알림으로 받을지 정해요.' : '무슨 일을 메일로 받고, 무슨 일을 앱 알림으로 받을지 정해요.') + '</div>';
   if (r.nomail) h += '<div class="nt-note w"><b>지금 판은 메일을 보내지 않아요.</b> 법정 기한·정비·계약 만료 같은 알림은 앱을 열 때 맨 위 <b>오늘 알림</b> 띠로 하루 한 번 보여요.</div>';
   h += '<div class="nt-note">' + (r.push ? '<b>앱 알림</b>은 시설ERP 안드로이드 앱에서 폰 알림으로 떠요. 웹에서 쓰는 사람은 앱을 열 때 보이는 <b>앱 안 알림</b>이에요.' : '<b>앱 알림</b>은 지금 <b>앱 안 알림</b>이에요. 앱을 열 때 보여요. 폰 알림으로 받으려면 소유자가 설정에서 앱 알림을 연결해야 해요.') + '</div>';
   if (!r.nomail && r.skipped > 0) h += '<div class="nt-note w">오늘 메일 한도를 다 써서 ' + r.skipped + '건은 앱 알림으로만 보냈어요.</div>';
@@ -60,19 +60,19 @@ function ntfSaveMe() {
 }
 
 
-var CAP_TIERS = [   // 인원별 권장 계정 (sim_load.js 모의 결과로 정함 · 예상치)
+var CAP_TIERS = [
   { n: 1, name: '혼자', acct: '내 구글 계정 그대로', note: '' },
-  { n: 2, name: '맞교대 2인', acct: '내 구글 계정 그대로', note: '' },
+  { n: 2, name: '2인', acct: '내 구글 계정 그대로', note: '' },
   { n: 5, name: '부서 5인', acct: '단지 대표 계정 권장', note: '직원이 바뀌어도 자료·구독이 현장에 남아요' },
   { n: 10, name: '부서 10인', acct: '단지 대표 계정 권장', note: '' },
   { n: 20, name: '부서 20인', acct: '단지 대표 계정 권장', note: '' },
   { n: 50, name: '단지 50인', acct: '단지 대표 계정 · 메일을 많이 쓰면 워크스페이스', note: '비상 발령 메일 한 번이 하루 메일 한도의 절반쯤' },
   { n: 100, name: '단지 100인', acct: '단지 대표 계정 + 워크스페이스 필요', note: '비상 발령 메일 한 번이 일반 계정 하루 한도(100명)를 다 써요' }
 ];
-var CAP_SIM = { 2: { conc: 1, prop: 1102, url: 12, mail: 1 }, 5: { conc: 2, prop: 1405, url: 120, mail: 4 }, 10: { conc: 3, prop: 1670, url: 60, mail: 9 }, 20: { conc: 4, prop: 2380, url: 120, mail: 19 }, 50: { conc: 5, prop: 4510, url: 300, mail: 49 }, 100: { conc: 8, prop: 8060, url: 600, mail: 99 } };
+var CAP_SIM = { 2: { conc: 1, prop: 1150, url: 12, mail: 1 }, 5: { conc: 2, prop: 1525, url: 120, mail: 4 }, 10: { conc: 3, prop: 1910, url: 60, mail: 9 }, 20: { conc: 4, prop: 2860, url: 120, mail: 19 }, 50: { conc: 5, prop: 5710, url: 300, mail: 49 }, 100: { conc: 8, prop: 10460, url: 600, mail: 99 } };
 function capOpen() { ntfCss(); run('datCap', {}, function (c) { NTF.cap = c; capDraw(); }); }
 function capPct(v, l) { return Math.round(v / l * 100) + '%'; }
-function capDraw() {   // (v207) O76 새 구조(nomail)면 '오늘 메일' 줄 숨김
+function capDraw() {
   var c = NTF.cap, s = c.storage || {}, pct = s.pct, h = '<div class="nt-h">용량과 계정</div><div class="nt-s">이 현장 구글 계정이 하루에 쓸 수 있는 양과 지금 쓰는 양이에요.</div>';
   h += '<div class="nt-sec">저장공간</div>' + (pct == null ? '<div class="nt-s">저장공간을 확인하지 못했어요.</div>' : '<div class="nt-bar' + (pct >= 80 ? ' w' : '') + '" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + Math.min(100, pct) + '%"></i></div><div class="nt-s">' + (s.used / 1073741824).toFixed(1) + 'GB / ' + (s.limit / 1073741824).toFixed(0) + 'GB · ' + pct + '% 사용' + (pct >= 80 ? ' · 80%를 넘었어요. 오래된 사진을 정리하거나 저장공간을 늘려 주세요' : '') + '</div>');
   if (!c.nomail) h += '<div class="nt-sec">오늘 메일</div><div class="nt-s">남은 메일 ' + (c.mailLeft >= 0 ? ntfN(c.mailLeft) + '명' : '확인 못 함') + ' / 하루 ' + ntfN(c.mailLimit) + '명 (' + (c.consumer ? '일반 구글 계정' : '워크스페이스') + ') · 비상 발령용으로 ' + c.reserve + '명 몫을 남겨 둬요.' + (c.skipped ? ' 오늘 ' + c.skipped + '건은 한도 때문에 앱 알림으로만 보냈어요.' : '') + '</div>';

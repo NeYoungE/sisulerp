@@ -16,7 +16,7 @@ function ntfSheet(h) { (typeof phSheet === 'function' ? phSheet : mOpen)(h); }
 function ntfOpen() { ntfCss(); ntfRunA('datNtf', {}, function (r) { NTF.r = r; NTF.sel = r.preset; NTF.cust = JSON.parse(JSON.stringify(r.m)); ntfDraw(); }); }
 function ntfEst(r, k) { if (r.nomail) return ''; var n = r.est[k] || 0, lim = r.mailLimit, room = Math.max(0, lim - r.reserve); return '<div class="e' + (n > room ? ' w' : '') + '">하루 메일 약 ' + ntfN(n) + '통 (예상치) · 한도 ' + ntfN(lim) + '명' + (n > room ? ' · 한도를 넘을 수 있어요. 넘는 알림은 앱 알림으로만 가요' : '') + '</div>'; }
 function ntfDraw() {
-  var r = NTF.r, h = '<div class="nt-h">알림 방법</div><div class="nt-s">' + (r.nomail ? '무슨 일을 앱 알림으로 받을지 정해요.' : '무슨 일을 메일로 받고, 무슨 일을 앱 알림으로 받을지 정해요.') + '</div>';   // (v206) O64
+  var r = NTF.r, h = '<div class="nt-h">알림 방법</div><div class="nt-s">' + (r.nomail ? '무슨 일을 앱 알림으로 받을지 정해요.' : '무슨 일을 메일로 받고, 무슨 일을 앱 알림으로 받을지 정해요.') + '</div>';
   if (r.nomail) h += '<div class="nt-note w"><b>지금 판은 메일을 보내지 않아요.</b> 법정 기한·정비·계약 만료 같은 알림은 앱을 열 때 맨 위 <b>오늘 알림</b> 띠로 하루 한 번 보여요.</div>';
   h += '<div class="nt-note">' + (r.push ? '<b>앱 알림</b>은 시설ERP 안드로이드 앱에서 폰 알림으로 떠요. 웹에서 쓰는 사람은 앱을 열 때 보이는 <b>앱 안 알림</b>이에요.' : '<b>앱 알림</b>은 지금 <b>앱 안 알림</b>이에요. 앱을 열 때 보여요. 폰 알림으로 받으려면 소유자가 설정에서 앱 알림을 연결해야 해요.') + '</div>';
   if (!r.nomail && r.skipped > 0) h += '<div class="nt-note w">오늘 메일 한도를 다 써서 ' + r.skipped + '건은 앱 알림으로만 보냈어요.</div>';

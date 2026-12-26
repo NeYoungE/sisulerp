@@ -1,14 +1,14 @@
 
 function lvTel(t) { return String(t || '').replace(/[^\d+]/g, ''); }
 function lvDemo() { return !!document.getElementById('sl-demo') || /demo\.invalid/.test(String(window.__LS || '') + String((window.__B || {}).OWN || '')); }
-/* (12/19 서브 계정 · 서16 69) 현장 주소 창: 주소를 적는 대로 시·도·시·군·구 칸 채움 — 서버 lvParseAddr_ 와 같은 셈, 손으로 고친 칸은 그대로 */function lvAddrSplit(a) { var t = String(a || '').replace(/[(][^)]*[)]/g, ' ').split(' ').map(function (x) { return x.trim(); }).filter(Boolean), i = 0, s = '', g = ''; if (!t.length) return { s: '', g: '' }; if (/^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충청|충북|충남|전라|전북|전남|경상|경북|경남|제주)/.test(t[0]) || /(특별시|광역시|특별자치시|도)$/.test(t[0]) || /시$/.test(t[0]) && /(구|군)$/.test(t[1] || '')) { s = t[0].replace(/(특별시|광역시|특별자치시|특별자치도)$/, ''); i = 1; } if (t[i] && /(시|군|구)$/.test(t[i])) { g = t[i]; if (t[i + 1] && /구$/.test(t[i + 1]) && /시$/.test(t[i])) g = t[i] + ' ' + t[i + 1]; } return { s: s, g: g }; }
+function lvAddrSplit(a) { var t = String(a || '').replace(/[(][^)]*[)]/g, ' ').split(' ').map(function (x) { return x.trim(); }).filter(Boolean), i = 0, s = '', g = ''; if (!t.length) return { s: '', g: '' }; if (/^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충청|충북|충남|전라|전북|전남|경상|경북|경남|제주)/.test(t[0]) || /(특별시|광역시|특별자치시|도)$/.test(t[0]) || /시$/.test(t[0]) && /(구|군)$/.test(t[1] || '')) { s = t[0].replace(/(특별시|광역시|특별자치시|특별자치도)$/, ''); i = 1; } if (t[i] && /(시|군|구)$/.test(t[i])) { g = t[i]; if (t[i + 1] && /구$/.test(t[i + 1]) && /시$/.test(t[i])) g = t[i] + ' ' + t[i + 1]; } return { s: s, g: g }; }
 function lvAddrAuto() { var a = document.getElementById('uid-0'), s = document.getElementById('uid-1'), g = document.getElementById('uid-2'); if (!a || !s || !g || a.__lva) return; a.__lva = 1; var au = { s: s.value, g: g.value }; a.addEventListener('input', function () { var t = lvAddrSplit(a.value); if (s.value === au.s) { s.value = t.s; au.s = t.s; } if (g.value === au.g) { g.value = t.g; au.g = t.g; } }); }
-function lvSido(s) {   // 시·도 이름을 짧은 꼴로: '경기도'→'경기', '충청북도'→'충북', '서울특별시'→'서울', '전북특별자치도'→'전북'
+function lvSido(s) {
   s = String(s || '').replace(/\s+/g, '').replace(/(특별자치시|특별자치도|특별시|광역시)$/, '');
   var L = { '충청북도': '충북', '충청남도': '충남', '전라북도': '전북', '전라남도': '전남', '경상북도': '경북', '경상남도': '경남' };
   return L[s] || s.replace(/도$/, '');
 }
-function lvSgg(a, b) {   // 시·군·구: 같거나, 짧은 쪽 낱말이 긴 쪽에 다 들어 있으면 맞음 ('성남시 분당구'와 '분당구'·'성남시')
+function lvSgg(a, b) {
   var A = String(a || '').trim().split(/\s+/).filter(Boolean), B = String(b || '').trim().split(/\s+/).filter(Boolean); if (!A.length || !B.length) return false;
   var S = A.length <= B.length ? A : B, Lg = S === A ? B : A;
   return S.every(function (t) { return Lg.indexOf(t) >= 0; });
@@ -21,14 +21,14 @@ function lvOrder(own, paid, rate, ctx) {
     if (!cat && ctx.group && v.group && v.group !== ctx.group) return false;
     if (v.from && T && T < v.from) return false; if (v.to && T && T > v.to) return false;
     var rg = v.regions || []; if (!rg.some(function (g) { return (!g.sido || !R.sido || lvSido(g.sido) === lvSido(R.sido)) && g.sgg && R.sgg && lvSgg(g.sgg, R.sgg); })) return false;
-    var s = rate[v.id]; if (s && s.n >= 5 && s.avg < 3) return false;   // 평점 기준 미달은 보이지 않음
+    var s = rate[v.id]; if (s && s.n >= 5 && s.avg < 3) return false;
     return true;
   }).map(function (v) { var s = rate[v.id] || { n: 0, avg: 0 }; return Object.assign({}, v, { rated: s.n >= 3, avg: s.avg, n: s.n }); });
   ok.sort(function (a, b) { if (a.rated !== b.rated) return a.rated ? -1 : 1; if (a.rated) return b.avg - a.avg || b.n - a.n || String(a.name).localeCompare(String(b.name)); return String(a.name).localeCompare(String(b.name)); });
   var mine = own || [];
   return { own: mine, paid: mine.length ? ok.slice(0, 2) : ok, more: mine.length ? ok.length > 0 : false, collapsed: mine.length > 0 };
 }
-function lvBannerNext(cat, region, own) {   // 하단 배너 세 번째 차례: 맞는 등록 업체를 차례대로 (그 분야에 우리 거래 업체가 있으면 쓰지 않음)
+function lvBannerNext(cat, region, own) {
   if ((own || []).length) return null; var L = lvOrder([], LV.paid || [], LV.rate || {}, { cat: cat, region: region, today: fxToday() }).paid; if (!L.length) return null;
   var v = L[LV.rr++ % L.length]; return { text: v.name + ' · ' + v.cat + ' · ' + (v.tags || []).slice(0, 3).join(' · ') + ' · ' + v.tel, href: 'tel:' + lvTel(v.tel), ad: true };
 }
@@ -43,7 +43,7 @@ function lvCss() { if (document.getElementById('lv-css')) return; var s = docume
 function lvCall(t) { var n = lvTel(t); return n ? '<a class="lv-call" href="tel:' + lvE(n) + '" aria-label="전화 걸기 ' + lvE(t) + '">' + fxIc(LV_PH, 20) + '</a>' : ''; }
 function lvOpen(cat, group) {
   fxCss(); lvCss(); LV.cat = cat || ''; if (group) LV.group = group; else if (cat) LV.group = (LVC().group[cat]) || '공사·점검';
-  try { toast('근처 업체를 찾는 중…', 20000); } catch (e) {}   // (12/19 [실] 60) 누른 뒤 몇 초 동안 표시가 없던 것
+  try { toast('근처 업체를 찾는 중…', 20000); } catch (e) {}
   fxRun('datLv', { cat: LV.cat }, function (r) { LV.r = r; try { var t0 = document.getElementById('toast'); if (t0 && /근처 업체를 찾는 중/.test(t0.textContent || '')) t0.style.display = 'none'; } catch (e) {} lvLoadPaid(lvDraw); });
 }
 function LVC() { var g = {}; var C = (LV.r && LV.r.cats) || {}; Object.keys(C).forEach(function (k) { C[k].forEach(function (c) { g[c] = k; }); }); return { group: g }; }
@@ -54,7 +54,7 @@ function lvDraw() {
   h += '<div class="fx-ch" role="tablist">' + Object.keys(C).map(function (g) { return '<button type="button" role="tab" class="' + (LV.group === g ? 'on' : '') + '" onclick="LV.group=\'' + lvE(g) + '\';LV.cat=\'\';lvDraw()">' + lvE(g) + '</button>'; }).join('') + '</div>';
   h += '<div class="fx-ch">' + ['<button type="button" class="' + (LV.cat ? '' : 'on') + '" onclick="lvOpen(\'\',\'' + lvE(LV.group) + '\')">전체</button>'].concat(cats.map(function (c) { return '<button type="button" class="' + (LV.cat === c ? 'on' : '') + '" onclick="lvOpen(\'' + lvE(c) + '\')">' + lvE(c) + '</button>'; })).join('') + '</div>';
   var own = (O.own || []).filter(function (x) { return !LV.cat || (x.cats || []).indexOf(LV.cat) >= 0; }).filter(function (x) { return LV.cat || (x.cats || []).some(function (c) { return cats.indexOf(c) >= 0; }) || !(x.cats || []).length; });
-  if (!own.length) h += '<div class="lv-h">우리 현장 거래 업체</div><div class="fx-s lv-none">등록한 거래 업체가 없어요 — 업체를 넣으면 여기 먼저 보여요</div>';   // (12/19 서브 계정 · 서16 69)
+  if (!own.length) h += '<div class="lv-h">우리 현장 거래 업체</div><div class="fx-s lv-none">등록한 거래 업체가 없어요 — 업체를 넣으면 여기 먼저 보여요</div>';
   if (own.length) h += '<div class="lv-h">우리 현장 거래 업체</div>' + own.slice(0, 8).map(function (x) {
     return '<div class="lv-r"><div class="tx"><b>' + lvE(x.name) + '</b><div class="m">' + lvE([x.src === '계약' ? '계약 업체' + (x.end ? ' · ' + x.end + '까지' : '') : '명함', x.who, x.last ? '마지막 ' + x.last : ''].filter(Boolean).join(' · ')) + '</div>' + ((x.cats || []).length ? '<div class="lv-tags">' + x.cats.slice(0, 3).map(function (c) { return '<span>' + lvE(c) + '</span>'; }).join('') + '</div>' : (x.src === '명함' && x.row ? '<button type="button" class="fx-link" onclick="lvCardCat(' + (+x.row) + ')">분야 정하기</button>' : '')) + '</div>' + lvCall(x.tel) + '</div>';
   }).join('');

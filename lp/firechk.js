@@ -1,5 +1,5 @@
-/* 소방 자체점검 도우미 화면 — 고른 값을 모아 계산 서버로 보내고, 받은 목록을 표로 그리기만 한다.
-   대상을 가리고 기한을 정하는 계산은 이 파일에 없다(서버에서만). 이 파일은 날짜 글자를 읽기 쉽게 바꿔 보여 주기만 한다. */
+
+
 (function () {
   'use strict';
   var d = document, $ = function (id) { return d.getElementById(id); };
@@ -15,14 +15,14 @@
   function ymd(s) { return s.slice(0, 4) + '년 ' + (+s.slice(5, 7)) + '월 ' + (+s.slice(8, 10)) + '일'; }
   function guideLink(parent, g, text) { var h = guideHref(g); if (!h) return; var a = el('a', 'lp-noprint', text || '안내 글'); a.href = h; parent.appendChild(d.createTextNode(' ')); parent.appendChild(a); }
 
-  // 고른 것에 딸린 칸 보이기
+
   Array.prototype.forEach.call(form.querySelectorAll('input[data-more]'), function (c) {
     var box = $(c.getAttribute('data-more'));
     var sync = function () { if (box) box.hidden = !c.checked; };
     c.addEventListener('change', sync); c.__sync = sync; sync();
   });
 
-  // 이 기기에만 기억(다음에 열면 그대로) — 서버에는 남지 않음
+
   var FIELDS = ['fc-appr', 'fc-g', 'fc-ar', 'fc-spr', 'fc-wat', 'fc-hyd', 'fc-afd', 'fc-ssp', 'fc-mu', 'fc-pub', 'fc-apt', 'fc-hh', 'fc-remote', 'fc-new', 'fc-use', 'fc-done', 'fc-vendor'];
   function save() { try { var o = {}; FIELDS.forEach(function (k) { var e = $(k); if (e) o[k] = e.type === 'checkbox' ? !!e.checked : e.value; }); localStorage.setItem(KEEP, JSON.stringify(o)); } catch (_) {} }
   (function load() {
@@ -36,7 +36,7 @@
   function ask() {
     var q = { v: 1, appr: day(val('fc-appr')), g: val('fc-g'), c: {} };
     [['spr', 'fc-spr'], ['wat', 'fc-wat'], ['hyd', 'fc-hyd'], ['afd', 'fc-afd'], ['ssp', 'fc-ssp'], ['mu', 'fc-mu'], ['pub', 'fc-pub']].forEach(function (a) { if (on(a[1])) q.c[a[0]] = 1; });
-    var ar = val('fc-ar').trim(); if (ar !== '') q.ar = Math.round(Number(ar) * 100) / 100;   // 숫자만 — 빈 칸은 보내지 않음
+    var ar = val('fc-ar').trim(); if (ar !== '') q.ar = Math.round(Number(ar) * 100) / 100;
     if (on('fc-apt')) { q.apt = {}; var hh = val('fc-hh').trim(); if (hh !== '') q.apt.hh = Math.round(Number(hh)); if (on('fc-remote')) q.apt.remote = 1; }
     if (on('fc-new') && day(val('fc-use'))) q.use = day(val('fc-use'));
     if (day(val('fc-done'))) { q.done = day(val('fc-done')); if (on('fc-vendor')) q.vendor = 1; }

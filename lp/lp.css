@@ -36,7 +36,7 @@ body.lp{background:#f6f7f9}
 .lp-help{margin:12px 0 0;font-size:14px}
 @media (min-width:700px){.lp-hero h1{font-size:36px}.lp-cta{flex-direction:row;max-width:none}.lp-cta a{flex:1;max-width:280px}.lp-cards{grid-template-columns:repeat(2,1fr)}.lp-steps{grid-template-columns:repeat(3,1fr)}.lp-steps li{padding-left:14px;padding-top:50px}}
 @media (prefers-color-scheme:dark){body.lp{background:#0b0f17}.lp-hero h1,.lp-sec h2,.lp-cards b,.lp-steps b,.lp-priv b{color:#f3f4f6}.lp-sub,.lp-priv,.lp-cards span,.lp-steps span,.lp-sec details p{color:#cbd5e1}.lp-ey{color:#5eead4}.lp-cards li,.lp-steps li,.lp-sec details,.lp-out{background:#161b26;border-color:#2a3344}.lp-demo{background:transparent;color:#5eead4;border-color:#2dd4bf}.lp-facts li{background:#134e4a;color:#99f6e4}.lp-out{color:#7fb0ff}.lp-end{background:#12302c}.lp-endt{color:#99f6e4}}
-/* (21z 깔때기) 인쇄해 쓰는 빈 양식 쪽 — 화면에서는 종이처럼, 인쇄하면 양식만 */
+
 .lp-form .lp-hero{padding-bottom:0}
 .lp-howto{margin:0;padding-left:22px}
 .lp-howto li{margin:0 0 8px;font-size:15px;color:#374151;line-height:1.6}
@@ -76,7 +76,7 @@ body.lp{background:#f6f7f9}
   .lp-wide table.lp-grid{min-width:0}
   .lp-sheet th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-/* (21z 깔때기 · 법정 점검 한눈 달력) 입력 칸 · 달력 · 목록 — 화면은 결과만 그림 */
+
 .lp-calf{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px}
 .lp-fld{margin:0 0 14px;border:0;padding:0}
 .lp-fld>label,.lp-has legend{display:block;font-weight:700;font-size:15px;color:#111827;margin:0 0 6px}
@@ -140,5 +140,5 @@ body.lp .jw-ad{margin-top:32px}
 @media print{.lp-cal .lp-gg{background:#fff;border-color:#6b7280;color:#111827}}
 body.lp [hidden]{display:none!important}
 
-/* (12/22 H100) 파일로 받기 단추 */
+
 .lp-files{list-style:none;padding:0;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px}.lp-files a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--c-pri,#0f766e);border-radius:12px;color:var(--c-pri,#0f766e);font-weight:600;text-decoration:none}.lp-files a:hover{background:rgba(15,118,110,.08)}.lp-note{font-size:14px;color:#4b5563}

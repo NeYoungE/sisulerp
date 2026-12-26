@@ -35,7 +35,7 @@ function telRows(own, man, pn) {
     var rest = t.replace(TEL_RE, ' ').replace(/\s+/g, ' ').trim();
     hit.forEach(function (n) { add({ src: '비상', name: String(m.sit || '비상') + (m.sub ? ' · ' + m.sub : ''), who: rest, tel: n, cats: [] }); });
   });
-  if (pn) {   // 사람 번호: 내 상급자 → 직원 → 관리자 (나는 빼고, 번호가 있는 사람만)
+  if (pn) {
     if (pn.myBoss && pn.myBoss.tel) add({ src: '사람', name: pn.myBoss.name, who: '내 상급자' + (pn.myBoss.role ? ' · ' + pn.myBoss.role : ''), tel: pn.myBoss.tel, cats: [], pk: '상급자' });
     (pn.list || []).forEach(function (m) { if (!m || !m.tel || m.name === pn.me) return; add({ src: '사람', name: m.name, who: m.role || '', tel: m.tel, cats: [], pk: /^(소유자|관리자)$/.test(m.role || '') ? '관리자' : '직원' }); });
   }
@@ -69,8 +69,8 @@ function telCss() {
   st.textContent = 'html[data-sltel] #ui-slow{display:none!important}.tel-bx{max-width:640px;margin:0 auto}' +
     '#ph-ov .ph-bx.tel-bx{display:flex;flex-direction:column;box-sizing:border-box;max-height:calc(100vh - 16px);max-height:min(92vh,calc(100vh - 16px));max-height:min(92dvh,calc(100dvh - 16px));overflow:hidden;padding-bottom:calc(12px + env(safe-area-inset-bottom))}' +
     '.tel-bx .tel-sh{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}.tel-bx .tel-hd,.tel-bx #tel-qb{flex:0 0 auto}' +
-    '.tel-bx>.x-btn{display:none!important}' +   /* (22d) 화면 공통이 붙이는 닫기(phClose)와 전화 창 ✕(telClose)가 두 겹으로 어긋나 보이던 것 — 전화 창 것만 둠(닫을 때 메뉴 강조·초점 되돌리기) */
-    '.tel-bx .tel-sc{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}' +   /* (22d) 목록과 아래 안내가 한 덩어리로 스크롤 — 옛: #tel-body 만 스크롤, #tel-ft 붙박이 */
+    '.tel-bx>.x-btn{display:none!important}' +
+    '.tel-bx .tel-sc{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}' +
     '.tel-hd{display:flex;align-items:center;gap:8px;margin:0 0 10px}.tel-hd b{flex:1;font-size:18px}' +
     '.tel-x{min-width:44px;min-height:44px;border:0;background:transparent;font-size:20px;color:inherit;cursor:pointer}' +
     '.tel-q{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;margin:0 0 10px;border:1px solid var(--ln,#e5e7eb);border-radius:12px;font-size:16px;background:var(--card,#fff);color:var(--tx,#111827)}' +
@@ -105,12 +105,12 @@ function telOpen() {
 }
 function telLoad() {
   TEL.wait = 2; TEL.slow = 0; clearTimeout(TEL.st);
-  telBody();   // 기억으로 그린 줄 아래 '새 번호를 받는 중' 한 줄
+  telBody();
   TEL.st = setTimeout(function () { if (TEL.wait > 0) { TEL.slow = 1; telBody(); } }, 10000);
   var fin = function () { if (TEL.wait > 0) TEL.wait--; if (!TEL.wait) clearTimeout(TEL.st); telSave(); telBody(); };
   telApi('datLv', { cat: '' }, function (r) { TEL.own = Array.isArray(r.own) ? r.own : []; TEL.canEdit = !!r.canEdit; TEL.okOwn = 1; fin(); }, function () { TEL.failOwn = 1; if (TEL.own == null) TEL.own = []; fin(); });
   telApi('emList', {}, function (r) { TEL.man = Array.isArray(r.man) ? r.man : []; TEL.okMan = 1; fin(); }, function () { TEL.failMan = 1; if (TEL.man == null) TEL.man = []; fin(); });
-  telApi('pnList', {}, function (r) { TEL.pn = r && Array.isArray(r.list) ? r : null; telBody(); }, function () { TEL.pn = null; });   // 예전 서버면 사람 번호 칸 없이
+  telApi('pnList', {}, function (r) { TEL.pn = r && Array.isArray(r.list) ? r : null; telBody(); }, function () { TEL.pn = null; });
 }
 function telRe() { TEL.failOwn = 0; TEL.failMan = 0; telBody(); telLoad(); }
 function telSave() {
@@ -118,14 +118,14 @@ function telSave() {
   try { localStorage.setItem('sl:telc', JSON.stringify({ h: telKey(), own: TEL.own || [], man: TEL.man || [], ce: TEL.canEdit ? 1 : 0, at: Date.now() })); } catch (e) {}
 }
 function telShow() {
-  telCss();   // (다음 판 12/25) 모양 글을 먼저 — 다른 길로 바로 열어도 닫기 하나·머리 줄 모양 그대로
+  telCss();
   var h = '<div class="tel-sh"><div class="tel-hd"><b>📞 전화</b><button type="button" class="tel-x" aria-label="닫기" onclick="telClose()">✕</button></div>' +
-    '<div id="tel-qb"></div><div class="tel-sc"><div id="tel-body"></div><div id="tel-ft" class="tel-ft"></div></div></div>';   // (22d) 아래 안내·단추도 목록 끝에서 같이 스크롤(번호 목록을 좁히지 않게)
+    '<div id="tel-qb"></div><div class="tel-sc"><div id="tel-body"></div><div id="tel-ft" class="tel-ft"></div></div></div>';
   if (typeof phSheet === 'function') phSheet(h); else if (typeof mOpen === 'function') mOpen(h);
   try { var o = document.getElementById('ph-ov'), bx = o && o.querySelector('.ph-bx'); if (bx) bx.classList.add('tel-bx'); if (o) o.onclick = function (e) { if (e.target === o) telClose(); }; } catch (e) {}
   telBody();
   telOn();
-  try { var x = document.querySelector('.tel-sh'); if (x) { x.setAttribute('tabindex', '-1'); x.style.outline = 'none'; x.focus(); } } catch (e) {}   // (22d) 창에 초점 — 닫기 단추 테두리는 키보드로 옮길 때만
+  try { var x = document.querySelector('.tel-sh'); if (x) { x.setAttribute('tabindex', '-1'); x.style.outline = 'none'; x.focus(); } } catch (e) {}
 }
 function telKeyDn(e) { if ((e.key === 'Escape' || e.key === 'Esc') && document.querySelector('.tel-sh')) { e.preventDefault(); e.stopPropagation(); telClose(); } }
 function telSig() { try { window.dispatchEvent(new Event('sl:tel')); } catch (e) {} }
@@ -174,7 +174,7 @@ function telBody() {
     b.innerHTML = TEL_G.map(function (g, gi) {
       var list = [];
       rows.forEach(function (r, i) { if (r.kind === g) list.push(i); });
-      if (!list.length && TEL_P[g]) return '';   // 사람 묶음은 보이는 번호가 있을 때만
+      if (!list.length && TEL_P[g]) return '';
       var open = list.length && (q || TEL.open[g]);
       var head = '<button type="button" class="tel-gh" onclick="telTog(' + gi + ')"' + (list.length ? ' aria-expanded="' + (open ? 'true' : 'false') + '"' : ' disabled') + '><span>' + telE(g) + '</span><i>' + (list.length ? list.length + '곳' : '비어 있음') + '</i>' + (list.length ? '<i aria-hidden="true">' + (open ? '▲' : '▼') + '</i>' : '') + '</button>';
       return '<div class="tel-g" data-g="' + telE(g) + '">' + head + (open ? list.map(function (i) { return telRow(rows[i], i, pc); }).join('') : '') + '</div>';
@@ -237,7 +237,7 @@ function telPnSave(p, msg) {
   telApi('pnSet', p, function (r) { if (r && Array.isArray(r.list)) TEL.pn = r; telToast(msg || '저장했어요'); telBody(); [].forEach.call(document.querySelectorAll('.tel-sh button'), function (b) { b.disabled = false; }); },
     function () { [].forEach.call(document.querySelectorAll('.tel-sh button'), function (b) { b.disabled = false; }); telErr('pnSet', p); });
 }
-function telErr(a, p) {   // 서버가 막은 까닭(번호 모양 등)을 그대로 보여 줌
+function telErr(a, p) {
   try { google.script.run.withSuccessHandler(function (r) { telToast(r && r.error ? r.error : '저장하지 못했어요'); }).withFailureHandler(function (e) { telToast(String(e && e.message || '저장하지 못했어요').replace(/^Error:\s*/, '')); }).teamApi(K, a, p); } catch (e) { telToast('저장하지 못했어요'); }
 }
 function telMeEdit() {

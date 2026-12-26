@@ -1,7 +1,7 @@
-/* 시설ERP 법제처 서식 받기 — 화면 쪽 심부름꾼 (v12.89)
- * 껍데기만 두고 내용물은 못 빼 가게. 어떤 법을 어떤 순서로 찾고 어떻게 읽는지는 결제 서버에만 있다.
- * 여기는 ① 서버가 준 law.go.kr 주소를 받아 와(법제처는 등록 도메인에서 온 요청만 받음) ② 받은 글을 서버에 그대로 넘기기만 한다.
- */
+
+
+
+
 (function (root, make) {
   var m = make();
   if (typeof module === 'object' && module && module.exports) module.exports = m; else root.P1LAW = m;
@@ -11,7 +11,7 @@
   function cfg(o) { if (o) for (var k in o) CFG[k] = o[k]; return CFG; }
   function kstDay(now) { return new Date((now == null ? Date.now() : +now) + 9 * 3600000).toISOString().slice(0, 10); }
   function payOk(u) { u = String(u || '').trim(); return /^https:\/\/script\.google\.com\/(macros|a\/macros\/[\w.\-]+)\/s\/[\w-]{20,}\/exec$/.test(u) ? u : ''; }
-  // 서버가 시킨 주소라도 law.go.kr 공개 조회 주소만 받아 옴
+
   function lawUrlOk(u) { return /^https:\/\/www\.law\.go\.kr\/DRF\/law(Search|Service)\.do\?[^\s#]{1,1500}$/.test(String(u || '')); }
   function get(url, o) {
     o = o || {}; if (typeof fetch !== 'function') return Promise.reject(new Error('nofetch'));
@@ -24,7 +24,7 @@
     return Promise.resolve().then(function () { return F(pay, { method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); })
       .then(function (r) { return r.ok ? r.json() : { ok: false, error: 'http ' + r.status }; });
   }
-  // 법령 이름 + 서식 → {law, next, form, seq} 또는 {error}
+
   function locate(lawName, form, o) {
     o = o || {}; var pay = payOk(o.pay), G = o.get || get, F = o.fetch || (typeof fetch === 'function' ? fetch : null);
     if (!pay) return Promise.resolve({ error: 'nopay' }); if (!F) return Promise.resolve({ error: 'net' });
@@ -41,7 +41,7 @@
     }
     return turn('').catch(function () { return { error: 'net' }; });
   }
-  // 파일 받기: 결제 서버 공개 길 lawfile (법제처 파일 주소는 CORS 가 없어 화면이 못 읽음)
+
   function fileUrl(pay, seq) { pay = payOk(pay); seq = String(seq || ''); return pay && /^\d{1,15}$/.test(seq) ? pay + '?v=pub&api=lawfile&seq=' + seq : ''; }
   function b64len(b) { b = String(b || '').replace(/\s/g, ''); var p = /==$/.test(b) ? 2 : /=$/.test(b) ? 1 : 0; return Math.floor(b.length / 4) * 3 - p; }
   function parseFile(j) {
@@ -68,7 +68,7 @@
       return getFile(o.pay, L.seq, o).then(function (f) { if (f.error) { L.error = f.error; L.msg = f.msg; return L; } L.file = f; return L; });
     }, function () { return { error: 'net' }; });
   }
-  // 등록한 공식 서식 기억 — 서버 양식 'basis' 칸(80자): '법제처|시행일|flSeq|서식|법령'
+
   var BMAX = 80;
   function basisOf(r) { return ['법제처', r.efd || '', r.seq || '', String(r.form || '').replace(/\|/g, ' '), String(r.law || '').replace(/\|/g, ' ')].join('|'); }
   function parseBasis(s) {
@@ -76,7 +76,7 @@
     var a = s.split('|'); if (a.length !== 5 || !a[3] || !a[4] || !/^\d{0,8}$/.test(a[1]) || !/^\d{0,15}$/.test(a[2])) return null;
     return { efd: a[1], seq: a[2], form: a[3], law: a[4] };
   }
-  // 바뀌었나: 같은 파일 번호 'same' · 서식 시행일이 같으면 'moved' · 그 밖 'maybe'(파일 지문으로 견줌) · 못 찾음 'no'
+
   function changed(rec, cur) {
     if (!cur || cur.error || !cur.form || !cur.seq) return 'no';
     if (cur.seq === String(rec.seq || '')) return 'same';

@@ -1,4 +1,4 @@
-   // v12.60 구독 화면 본체는 처음 열 때 받음 (묶음 크기)
+
 function pay2Price(x) { var p = (typeof PAYP !== 'undefined' && PAYP[x.id] && PAYP[x.id].price) || ''; var m = String(x.desc || '').match(/월\s*([\d,]+)원/); var n = m ? +m[1].replace(/,/g, '') : 0; return { txt: p || (n ? n.toLocaleString() + '원' : ''), n: n }; }
 function pay2Css() {
   if (document.getElementById('pay2-css')) return;
@@ -41,12 +41,12 @@ function pay2Ic(d) { return '<svg width="18" height="18" viewBox="0 0 24 24" fil
 function payDraw2() {
   var r = window.PAY2R || (typeof PAY !== 'undefined' ? PAY : null); if (!r) return; pay2Css();
   var app = !!(window.FacAndroid && FacAndroid.playBuy && typeof payBuy === 'function'), S = typeof phSheet === 'function' ? phSheet : mOpen;
-  var plans = r.plans || [], pers = plans.filter(function (x) { return /duo/.test(x.id); }), team = plans.filter(function (x) { return /team/.test(x.id); }), big = plans.filter(function (x) { return /site/.test(x.id); });   // v12.55 단지 50·100인   // v12.54 개인 구독 없음: 맞교대 2인 · 부서 5·10·20인
-  var LOC = (function(){try{return !!window.__CDP||!!(window.__SL&&window.__SL.me&&(window.__SL.me()||{}).lc)}catch(e){return false}})();   // (v213) O86
+  var plans = r.plans || [], pers = plans.filter(function (x) { return /duo/.test(x.id); }), team = plans.filter(function (x) { return /team/.test(x.id); }), big = plans.filter(function (x) { return /site/.test(x.id); });
+  var LOC = (function(){try{return !!window.__CDP||!!(window.__SL&&window.__SL.me&&(window.__SL.me()||{}).lc)}catch(e){return false}})();
   var cur = r.sub && r.sub.on ? r.product : '', BT = !!(r.beta || (typeof betaOn === 'function' && betaOn()));
   if (!PAY2.tab || PAY2.tab === '개인') PAY2.tab = cur && /duo|personal/.test(cur) ? '맞교대' : (cur && /site/.test(cur) ? '단지' : '부서');
   if (!big.length && PAY2.tab === '단지') PAY2.tab = '부서';
-  if (!pers.length) PAY2.tab = '부서';   // 서버에 맞교대 상품이 아직 없으면 그 탭을 숨김
+  if (!pers.length) PAY2.tab = '부서';
   var list = PAY2.tab === '맞교대' ? pers : PAY2.tab === '단지' ? big : team;
   if (!list.some(function (x) { return x.id === PAY2.sel; })) { var rec = list.filter(function (x) { return x.seats === 10; })[0]; PAY2.sel = (list.filter(function (x) { return x.id === cur; })[0] || rec || list[0] || {}).id || ''; }
   var h = '';
@@ -56,7 +56,7 @@ function payDraw2() {
     ['M4 7h16M4 12h16M4 17h10', '구글 계정 저장 · 자동 백업', '자료가 내 구글 드라이브에 — 폰을 잃어버려도 그대로', 'google'],
     ['M4 4h16v16H4zM4 4l8 8 8-8', '메일 알림 · 캘린더', '아침 메일로 오늘 할 일 · 법정 기한이 구글 캘린더에', 'mail'],
     ['M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1', '현장 공공정보', '건축물대장 · 승강기 검사이력 · 사업자 상태 · 단지 관리비', 'api_bld']];
-  if (LOC) BX = BX.filter(function (x) { return x[3] !== 'mail'; });   // (v213) O86 메일 알림 · 캘린더 타일 뺌
+  if (LOC) BX = BX.filter(function (x) { return x[3] !== 'mail'; });
   var B = [
     ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', '업무공유', '한 방에서 글·사진을 나누고, 자동 서류 정리로 업무일지에 들어가요'],
     ['M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3', '인수인계', '교대할 때 남은 일·특이사항을 넘겨요'],
@@ -70,7 +70,7 @@ function payDraw2() {
     ['M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z', '업무일지 자동 작성', '글·사진만 올리면 그날 일지가 채워져요'],
     ['M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM5 17c.7-1.8 2.2-2.6 4-2.6s3.3.8 4 2.6M15 10h4M15 14h3', '명함 찍으면 자동 정리', '업체·작업자 연락처와 방문 날짜가 다이어리처럼'],
     ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15l2 2 4-4', '공식서식·일지·사진대지 출력', '등록한 서식과 일지·보고서를 바로 문서로 만들어요']];
-  { var FT = r.ent && r.ent.feat; BX.slice().reverse().forEach(function (x) { if (/^api_/.test(x[3]) ? !(FT && FT[x[3]] && FT[x[3]].paid) : (FT && FT[x[3]] && !FT[x[3]].paid)) F.push(x); else B.unshift(x); }); }   // 공공 조회는 기본 무료(DECISIONS 3절)   // v12.62 정책(feat)에서 무료로 바꾼 항목은 무료 쪽에
+  { var FT = r.ent && r.ent.feat; BX.slice().reverse().forEach(function (x) { if (/^api_/.test(x[3]) ? !(FT && FT[x[3]] && FT[x[3]].paid) : (FT && FT[x[3]] && !FT[x[3]].paid)) F.push(x); else B.unshift(x); }); }
   h += '<div class="p2-sec">' + (BT ? '정식 출시 후에도 무료' : '무료로도 이만큼 돼요') + ' <em>무료</em></div><div class="p2-gr">' + F.map(function (b) { return '<div class="p2-t"><div class="p2-ic">' + pay2Ic(b[0]) + '</div><b>' + b[1] + '</b><span>' + b[2] + '</span></div>'; }).join('') + '</div>';
   h += '<div class="p2-hl"><b>쌓여 있던 서류, 한 번에 정리</b><span>몇 년 치 점검표·검침·도면·보고서가 흩어져 있어도 괜찮아요.</span>' +
     '<div class="p2-st"><i>1</i><div>모아 둔 드라이브 폴더 주소만 넣거나, 파일을 한꺼번에 올려요<small>공유 드라이브도 돼요 · 그 뒤 새 파일은 매일 알아서 가져와요</small></div></div>' +
@@ -93,14 +93,14 @@ function payDraw2() {
   var selP = plans.filter(function (x) { return x.id === PAY2.sel; })[0], sp = selP ? pay2Price(selP) : { txt: '' };
   if (BT) h += '';
   else if (app) h += '<button class="p2-cta"' + (cur === PAY2.sel ? ' disabled' : '') + ' onclick="payBuy(PAY2.sel)">' + (cur === PAY2.sel ? '지금 쓰는 플랜이에요' : (cur ? '이 플랜으로 바꾸기' : '월 ' + E(sp.txt) + '으로 시작하기')) + '</button><div class="p2-sm">약정 없음 · 플레이스토어에서 언제든 해지</div><div class="p2-sm">경비 처리용 영수증은 스토어 결제 내역에서 받을 수 있어요</div>';
-  else if (LOC) h += '<div class="p2-sm" style="text-align:left;margin-top:12px">구독 결제는 구글 플레이 앱이 나오면 앱의 💎 구독에서 해요. 플레이 앱은 아직 준비 중(출시 예정)이라 지금은 결제하는 곳이 없어요. 구독하면 광고가 나오지 않아요.</div>';   // (12/19 v26zq_rep) 새 구조: 플레이 앱 아직 없음
+  else if (LOC) h += '<div class="p2-sm" style="text-align:left;margin-top:12px">구독 결제는 구글 플레이 앱이 나오면 앱의 💎 구독에서 해요. 플레이 앱은 아직 준비 중(출시 예정)이라 지금은 결제하는 곳이 없어요. 구독하면 광고가 나오지 않아요.</div>';
   else if (/iPhone|iPad|iPod/.test(navigator.userAgent || '')) h += '<div class="p2-sm" style="text-align:left;margin-top:12px">아이폰에서는 지금 구독 결제를 할 수 없어요. 폰 안 현장은 무료로 쓰고, 구독은 현장 관리자가 갤럭시(플레이 스토어) 시설ERP 앱에서 결제하면 아이폰 직원도 같이 써요.</div>';
   else h += '<button class="p2-cta" onclick="toast(\'플레이스토어에서 시설ERP 앱을 받아 같은 링크로 들어가면 바로 구독할 수 있어요\')">앱에서 구독하기</button><div class="p2-sm">결제는 플레이스토어 시설ERP 앱에서 돼요 · 약정 없음</div>';
   h += '<div class="p2-safe"><div class="p2-ic">' + pay2Ic('M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9.5 11V9a2.5 2.5 0 0 1 5 0v2M9 11h6v4H9z') + '</div><div><b>내 업무 정보는 내 구글 계정에만 저장돼요</b><span>일지·민원·명함·사진·서류는 전부 내 구글 드라이브에 들어가요. 개발자는 이걸 모아 두는 서버를 쓰지 않고, 내 파일을 열어 볼 권한도 없어요.</span><span><b style="display:inline;font-size:12.5px">저장공간</b> — 글 기록과 사진은 현장을 만든 <b style="display:inline;font-size:12.5px">메인 계정 드라이브 하나</b>에 모아요. 같이 쓰는 구독은 결제자 계정만 기록을 가져서, 구독이 끝나거나 그 계정이 사라지면 모두가 기록을 잃을 수 있어요 (전체 백업 권장).</span><span>개발자에게 가는 건 구독 확인 번호, 내가 직접 보낸 문의, 개인정보를 지운 오류 이름(설정에서 끌 수 있음)뿐이에요.</span></div></div>';
-  if (false && !BT && typeof refHtml === 'function') h +=   // v12.54 친구 초대 보너스는 개인 구독과 함께 숨김
+  if (false && !BT && typeof refHtml === 'function') h +=
      '<div class="p2-ref" onclick="var e=document.getElementById(\'p2-refbox\');e.style.display=e.style.display===\'none\'?\'block\':\'none\'"><div>친구 초대하면 둘 다 <span>' + ((r.ref || {}).days || 30) + '일 무료</span></div><span style="color:var(--mu,#9CA3AF)">›</span></div><div id="p2-refbox" style="display:none">' + refHtml(r) + '</div>';
   if (!BT) h += '<div style="text-align:center;margin-top:10px">' + (app ? '<button class="p2-link" onclick="FacAndroid.playRestore();toast(\'구매 내역 확인 중…\')">구매 복원</button>' : '') + (r.ready ? '' : '<div class="p2-sm">결제 확인 서버 연결 전 · 시험 단계</div>') + '</div>';
-  if (window.__SOON) h += '<div style="text-align:center;margin-top:8px"><button class="p2-link" onclick="window.__SOON()">추가 예정 기능 보기</button></div>';   // v12.67 (sub.js 목록)
+  if (window.__SOON) h += '<div style="text-align:center;margin-top:8px"><button class="p2-link" onclick="window.__SOON()">추가 예정 기능 보기</button></div>';
   S(h);
 }
 
