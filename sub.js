@@ -399,7 +399,9 @@
     papi({ api: 'fsafe', act: 'find', nm: nm }).then(function (r) {
       if (!r || r.ok === false) { out.innerHTML = '<p class="sb-hp" role="alert">' + esc(r && r.error === '준비 중' ? '점검 기록 찾기는 준비 중이에요' : (r && r.error) || '지금 답하지 않아요 · 잠시 뒤에 다시 해 주세요') + '</p>'; return; }
       var L = r.list || []; if (!L.length) { out.innerHTML = '<p class="sb-hp">그 이름으로 찾은 시설이 없어요 · 다른 이름으로 해 보세요</p>'; return; }
-      out.innerHTML = '<p class="sb-hp">' + L.length + '곳을 찾았어요. 우리 시설에서 골라요.</p>' + L.map(function (x, i) { return '<div style="padding:8px 0;border-top:1px solid var(--c-line,#eee)"><div>' + esc(x.nm) + (x.se ? ' <span class="sb-hp">(' + esc(x.se) + ')</span>' : '') + '</div><div class="sb-hp">' + esc(x.addr) + '</div><div class="sb-bt" style="margin-top:6px"><button type="button" data-fi="' + i + '" data-fk="ci">놀이시설</button><button type="button" data-fi="' + i + '" data-fk="mech">기계식주차장</button></div><div class="sb-fs" aria-live="polite"></div></div>'; }).join('') + '<p class="sb-src">출처: ' + esc(r.src || '') + '</p>';
+      var SHOP = /식품|접객|상가|숙박|미용|세탁|목욕|노래|유흥|음식|판매|학원|공중위생/, TOP = /놀이|주차|공동주택|아파트/, sk = function (x) { return TOP.test(x.se || '') ? 0 : SHOP.test(x.se || '') ? 2 : 1; };
+      L = L.slice().sort(function (p, q) { return sk(p) - sk(q); }); var nShop = L.filter(function (x) { return sk(x) === 2; }).length, nMain = L.length - nShop;
+      out.innerHTML = '<p class="sb-hp">' + (nMain ? nMain + '곳을 찾았어요. 우리 시설에서 골라요.' : '놀이시설·주차장으로 보이는 곳이 없어요 · 단지 이름을 더 길게 넣어 보세요.') + (nShop ? ' 가게·식당 ' + nShop + '곳은 아래에 접어 뒀어요.' : '') + '</p>' + L.map(function (x, i) { return (nShop && i === nMain ? '<details class="sb-fshop"><summary class="sb-hp">가게·식당 ' + nShop + '곳 보기</summary>' : '') + '<div style="padding:8px 0;border-top:1px solid var(--c-line,#eee)"><div>' + esc(x.nm) + (x.se ? ' <span class="sb-hp">(' + esc(x.se) + ')</span>' : '') + '</div><div class="sb-hp">' + esc(x.addr) + '</div><div class="sb-bt" style="margin-top:6px"><button type="button" data-fi="' + i + '" data-fk="ci">놀이시설</button><button type="button" data-fi="' + i + '" data-fk="mech">기계식주차장</button></div><div class="sb-fs" aria-live="polite"></div></div>' + (nShop && i === L.length - 1 ? '</details>' : ''); }).join('') + '<p class="sb-src">출처: ' + esc(r.src || '') + '</p>';
       out.querySelectorAll('[data-fk]').forEach(function (bt) { bt.onclick = function () {
         var x = L[+bt.getAttribute('data-fi')], kind = bt.getAttribute('data-fk'), o = bt.parentNode.nextSibling; if (!x) return;
         bt.disabled = true; o.innerHTML = '<p class="sb-hp">불러오는 중이에요</p>';
@@ -428,9 +430,9 @@
         var ymT = function (v) { v = String(v || ''); return v.slice(0, 4) + '년 ' + (+v.slice(4)) + '월'; }, n = function (v, u) { return v == null ? '-' : Number(v).toLocaleString('ko-KR') + (u || ''); };
         var pct = function (a, b) { if (a == null || b == null || !b) return ''; var d = Math.round((a - b) / b * 100); return d === 0 ? ' (같음)' : ' (' + (d > 0 ? d + '% 늘어남' : -d + '% 줄어듦') + ')'; };
         o.innerHTML = '<h3 style="margin:8px 0 4px;font-size:16px">' + esc(ymT(r.ym) + ' 에너지 사용 · ' + ymT(r.ym0) + '과 비교') + '</h3><table class="sb-tb">' + (r.rows || []).map(function (x) {
-          var now = x.qty != null ? n(x.qty, ' ' + x.u) : '', was = x.qty0 != null ? n(x.qty0, ' ' + x.u) : '';
+          var u = x.k === '난방' ? '' : (x.u ? ' ' + x.u : ''), now = x.qty != null ? n(x.qty, u) : '', was = x.qty0 != null ? n(x.qty0, u) : '';
           if (x.won != null || x.won0 != null) { now = now + (x.won != null ? ' · ' + n(x.won, '원') : ''); was = was + (x.won0 != null ? ' · ' + n(x.won0, '원') : ''); }
-          return '<tr><td>' + esc(x.k) + '</td><td>' + esc((now || '-') + pct(x.qty != null ? x.qty : x.won, x.qty0 != null ? x.qty0 : x.won0)) + '<br><span class="sb-hp">작년 ' + esc(was || '-') + '</span></td></tr>'; }).join('') + '</table><p class="sb-src">출처: ' + esc(r.src || '') + (r.addr ? ' · ' + esc(r.addr) : '') + '</p>';
+          return '<tr><td>' + esc(x.k) + '</td><td>' + esc((now || '-') + pct(x.qty != null ? x.qty : x.won, x.qty0 != null ? x.qty0 : x.won0)) + '<br><span class="sb-hp">작년 ' + esc(was || '-') + '</span></td></tr>'; }).join('') + '</table>' + ((r.rows || []).some(function (x) { return x.k === '난방' && x.qty != null; }) ? '<p class="sb-hp">난방 사용량은 단지가 K-apt에 올린 숫자 그대로예요. 단지마다 단위가 달라 단위는 빼고 보여 줘요.</p>' : '') + '<p class="sb-src">출처: ' + esc(r.src || '') + (r.addr ? ' · ' + esc(r.addr) : '') + '</p>';
       }, function (e) { b.disabled = false; o.innerHTML = '<p class="sb-hp" role="alert">' + esc(String(e && e.message || e)) + '</p>'; });
     };
   }
@@ -445,7 +447,7 @@
         b.disabled = false;
         if (!r || r.ok === false) { o.innerHTML = '<p class="sb-hp" role="alert">' + esc(r && r.error === '준비 중' ? '유지관리 이력 보기는 준비 중이에요' : (r && r.error) || '지금 답하지 않아요 · 잠시 뒤에 다시 해 주세요') + '</p>'; return; }
         var L = r.list || [], d8 = function (v) { v = String(v || '').replace(/\D/g, ''); return v.length >= 8 ? v.slice(0, 4) + '-' + v.slice(4, 6) + '-' + v.slice(6, 8) : v; }, lf = function (n) { return n == null ? '' : n < 0 ? ' · 수선 주기 ' + (-n) + '일 지남' : ' · 다음 수선까지 ' + n + '일'; };
-        o.innerHTML = '<h3 style="margin:8px 0 4px;font-size:16px">K-apt 유지관리 이력 ' + (r.n || L.length) + '건' + (r.late ? ' · 수선 주기 지난 것 ' + r.late + '건' : '') + '</h3><table class="sb-tb sb-tw">' + L.slice(0, 40).map(function (x) { return '<tr><td>' + esc(x.part + ' · ' + [x.kind, x.how].filter(Boolean).join(' ')) + '</td><td>' + esc((x.done ? d8(x.done) + ' 공사' : '') + (x.y ? ' · ' + x.y + '년 주기' : '') + lf(x.left)) + '</td></tr>'; }).join('') + '</table>' + (L.length > 40 ? '<p class="sb-hp">' + (L.length - 40) + '건 더 있어요.</p>' : '') + '<p class="sb-src">출처: ' + esc(r.src || '') + '</p>';
+        o.innerHTML = '<h3 style="margin:8px 0 4px;font-size:16px">K-apt 유지관리 이력 ' + (r.n || L.length) + '건' + (r.late ? ' · 수선 주기 지난 것 ' + r.late + '건' : '') + '</h3><table class="sb-tb sb-tw">' + L.slice(0, 40).map(function (x) { return '<tr><td>' + esc(x.part + ' · ' + [x.kind, x.how].filter(Boolean).join(' ')) + '</td><td>' + esc((x.done ? d8(x.done) + ' 공사' : '') + (x.y ? ' · ' + x.y + '년 주기' : '') + lf(x.y ? x.left : null)) + '</td></tr>'; }).join('') + '</table>' + (L.length > 40 ? '<p class="sb-hp">' + (L.length - 40) + '건 더 있어요.</p>' : '') + '<p class="sb-src">출처: ' + esc(r.src || '') + '</p>';
       }, function (e) { b.disabled = false; o.innerHTML = '<p class="sb-hp" role="alert">' + esc(String(e && e.message || e)) + '</p>'; });
     };
   }
@@ -470,7 +472,7 @@
   }
   var BKI = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>';
   function bookHtml(o, x) { return '<a class="sb-book" href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer"><span class="sb-bki">' + BKI + '</span><span class="sb-bkt"><small>수업이 안 들렸다면, 이야기로 처음부터</small><b>' + esc(o.text) + '</b></span><em aria-hidden="true">›</em></a>' + (x ? '<button type="button" class="sb-bkx" aria-label="이 카드 30일 동안 닫기">닫기</button>' : ''); }
-  var SOON_DEF = [['검침값 내보내기', '관리 프로그램(XpERP 등) 양식으로'], ['PC로 잠깐 보내기', '폰 자료를 사무실 PC에서 열어 출력'], ['공동주택관리법 정기 업무 달력', '법에 정한 주기 업무를 달력에'], ['점검표 틀 · 공문 작성 · 수리 보고서', '자주 쓰는 서류를 틀로']];
+  var SOON_DEF = [['PC로 잠깐 보내기', '폰 자료를 사무실 PC에서 열어 출력'], ['공동주택관리법 정기 업무 달력', '법에 정한 주기 업무를 달력에'], ['점검표 틀 · 공문 작성 · 수리 보고서', '자주 쓰는 서류를 틀로']];
   var STORE_DEF = { play: '준비 중 · 출시 예정', ios: '준비 중 · 일정 미정' };
   function soonList() {
     var A = (PUBF && PUBF.about) || {}, L = Array.isArray(A.soon) && A.soon.length ? A.soon.filter(function (x) { return Array.isArray(x) && x[0]; }).slice(0, 12).map(function (x) { return [String(x[0]).slice(0, 40), String(x[1] || '').slice(0, 60)]; }) : SOON_DEF;
@@ -1071,5 +1073,153 @@
     if (!LOCAL) { addCard(); var sec = D.getElementById(SEC); if (sec) { try { new MutationObserver(function () { if (!sec.querySelector('.sb-card')) setTimeout(addCard, 60); }).observe(sec, { childList: true }); } catch (e) {} } }
     var hm0 = D.getElementById('p-home'); if (hm0) { addHome(); try { new MutationObserver(function () { if (!hm0.querySelector('.sb-pub')) setTimeout(addHome, 80); }).observe(hm0, { childList: true }); } catch (e) {} }
   }
+  var MTR_DEF = { del: '청구월,이름,성명,세대주,입주자,합계', swap: '누적값,기준값', ex: '공용|합계|소계|관리사무소|^계$', name: '', mult: 3 }, MTRK = 'sl:mtrcfg', MTRH = 'sl:mtrhist';
+  function mtrCfg() { var c = {}, s = lsg(MTRK) || {}; Object.keys(MTR_DEF).forEach(function (k) { c[k] = s[k] != null && String(s[k]).trim() !== '' ? s[k] : MTR_DEF[k]; }); return c; }
+  function mtrU16(b, i) { return b[i] | (b[i + 1] << 8); }
+  function mtrU32(b, i) { return (b[i] | (b[i + 1] << 8) | (b[i + 2] << 16) | (b[i + 3] << 24)) >>> 0; }
+  function mtrUnzip(buf) {
+    var b = new Uint8Array(buf), e = -1; for (var i = b.length - 22; i >= Math.max(0, b.length - 65557); i--) { if (mtrU32(b, i) === 0x06054b50) { e = i; break; } }
+    if (e < 0) return Promise.reject(new Error('엑셀(xlsx) 파일이 아니에요'));
+    var n = mtrU16(b, e + 10), p = mtrU32(b, e + 16), F = {}, td = new TextDecoder('utf-8');
+    for (var k = 0; k < n && p + 46 <= b.length && mtrU32(b, p) === 0x02014b50; k++) {
+      var m = mtrU16(b, p + 10), cs = mtrU32(b, p + 20), nl = mtrU16(b, p + 28), xl = mtrU16(b, p + 30), cl = mtrU16(b, p + 32), lo = mtrU32(b, p + 42);
+      F[td.decode(b.subarray(p + 46, p + 46 + nl))] = { m: m, cs: cs, lo: lo }; p += 46 + nl + xl + cl;
+    }
+    function get(name) {
+      var f = F[name]; if (!f) return Promise.resolve('');
+      var s = f.lo + 30 + mtrU16(b, f.lo + 26) + mtrU16(b, f.lo + 28), raw = b.subarray(s, s + f.cs);
+      if (f.m === 0) return Promise.resolve(td.decode(raw));
+      if (f.m !== 8 || typeof W.DecompressionStream !== 'function') return Promise.reject(new Error('이 브라우저는 엑셀을 못 풀어요 · 크롬이나 새 사파리로 열어 주세요'));
+      return new Response(new Blob([raw]).stream().pipeThrough(new W.DecompressionStream('deflate-raw'))).arrayBuffer().then(function (a) { return td.decode(new Uint8Array(a)); });
+    }
+    return Promise.resolve({ get: get, has: function (x) { return !!F[x]; } });
+  }
+  function mtrXml(s) { return s ? new DOMParser().parseFromString(s, 'application/xml') : null; }
+  function mtrTags(d, t) { return d ? Array.prototype.slice.call(d.getElementsByTagNameNS('*', t)) : []; }
+  function mtrColN(ref) { var n = 0; for (var i = 0; i < ref.length; i++) { var c = ref.charCodeAt(i); if (c >= 65 && c <= 90) n = n * 26 + c - 64; else break; } return n; }
+  function mtrRead(buf) {
+    return mtrUnzip(buf).then(function (z) {
+      return Promise.all([z.get('xl/sharedStrings.xml'), z.get('xl/workbook.xml'), z.get('xl/_rels/workbook.xml.rels')]).then(function (a) {
+        var ss = mtrTags(mtrXml(a[0]), 'si').map(function (x) { return x.textContent || ''; }), tg = 'xl/worksheets/sheet1.xml';
+        var sh = mtrTags(mtrXml(a[1]), 'sheet')[0], RN = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+        if (sh) { var rid = sh.getAttributeNS(RN, 'id') || sh.getAttribute('r:id'); mtrTags(mtrXml(a[2]), 'Relationship').forEach(function (r) { if (r.getAttribute('Id') === rid) tg = 'xl/' + String(r.getAttribute('Target') || '').replace(/^\/?xl\//, '').replace(/^\//, ''); }); }
+        return z.get(tg).then(function (x) {
+          var rows = {}, mr = 0, mc = 0;
+          mtrTags(mtrXml(x), 'c').forEach(function (c) {
+            var ref = c.getAttribute('r') || ''; if (!ref) return; var rn = +ref.replace(/^[A-Z]+/, ''), cn = mtrColN(ref), t = c.getAttribute('t'), v = mtrTags(c, 'v')[0], s = '';
+            if (t === 's') s = v ? ss[+v.textContent] || '' : ''; else if (t === 'inlineStr') s = c.textContent || ''; else s = v ? v.textContent : '';
+            (rows[rn] = rows[rn] || {})[cn] = String(s); if (rn > mr) mr = rn; if (cn > mc) mc = cn;
+          });
+          var out = []; for (var i = 1; i <= mr; i++) { var l = []; for (var j = 1; j <= mc; j++) l.push(rows[i] && rows[i][j] != null ? rows[i][j] : ''); out.push(l); }
+          return out;
+        });
+      });
+    });
+  }
+  function mtrNum(s) { var t = String(s == null ? '' : s).replace(/,/g, '').trim(); if (t === '' || !/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(t)) return null; return parseFloat(t); }
+  function mtrFind(hs, re) { for (var i = 0; i < hs.length; i++) if (re.test(hs[i])) return i; return -1; }
+  function mtrConvert(v, name, C, now, hist) {
+    var hr = -1; for (var i = 0; i < Math.min(15, v.length); i++) { var j = v[i].join('|').replace(/\s/g, ''); if (/호/.test(j) && /지침|누적|당월|사용량|기준/.test(j)) { hr = i; break; } }
+    if (hr < 0) return { ok: false, why: '검침표 머리줄(호·지침·사용량)을 못 찾았어요' };
+    var H = v[hr].map(function (x) { return String(x).trim(); }), hs = H.map(function (x) { return x.replace(/\s/g, ''); });
+    var del = String(C.del).split(',').map(function (x) { return x.trim().replace(/\s/g, ''); }).filter(Boolean), swap = String(C.swap).split(',').map(function (x) { return x.trim(); }).filter(Boolean), exRe;
+    try { exRe = new RegExp(C.ex); } catch (e) { exRe = new RegExp(MTR_DEF.ex); }
+    var iHo = mtrFind(hs, /^호$|호수|호실|^세대$|세대번호/); if (iHo < 0) iHo = mtrFind(hs, /호/);
+    var order = []; for (i = 0; i < H.length; i++) { if (H[i] === '') continue; var drop = del.some(function (d) { return hs[i].indexOf(d) >= 0; }); if (!drop) order.push(i); }
+    if (swap.length === 2) { var a = -1, bb = -1; for (var k = 0; k < order.length; k++) { if (a < 0 && hs[order[k]].indexOf(swap[0]) >= 0) a = k; if (bb < 0 && hs[order[k]].indexOf(swap[1]) >= 0) bb = k; } if (a >= 0 && bb >= 0) { var t = order[a]; order[a] = order[bb]; order[bb] = t; } }
+    var s0 = name + ' ' + v.slice(0, hr).map(function (r) { return r.join(' '); }).join(' ');
+    var kind = /수도|water/i.test(s0) ? '수도' : /가스/.test(s0) ? '가스' : /온수|급탕/.test(s0) ? '온수' : /냉방|냉수/.test(s0) ? '냉방' : /난방/.test(s0) ? '난방' : '전기';
+    var mon = now.getMonth() + 1, off = (kind === '난방' && mon >= 5 && mon <= 9) || (kind === '냉방' && (mon >= 10 || mon <= 4)), seasonal = /난방|냉방|온수/.test(kind);
+    var rows = []; for (i = hr + 1; i < v.length; i++) {
+      var r = v[i]; if (r.join('').trim() === '') continue; var ex = false; for (j = 0; j < Math.min(6, r.length); j++) if (exRe.test(String(r[j]).trim())) ex = true;
+      if (ex || iHo < 0 || !/\d{2,4}/.test(String(r[iHo]))) continue; rows.push(r);
+    }
+    var table = [order.map(function (x) { return H[x]; })].concat(rows.map(function (r) { return order.map(function (x) { return String(r[x] == null ? '' : r[x]).replace(/,/g, '').trim(); }); }));
+    var iPrev = mtrFind(hs, /기준|전월|이전지침/), iCur = mtrFind(hs, /누적|당월|현재지침|금월/), iUse = mtrFind(hs, /사용량/);
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; }, ym = now.getFullYear() + '-' + p2(mon), past = {};
+    (hist || []).forEach(function (h) { if (h && h.kind === kind && h.ym < ym && typeof h.u === 'number') past[h.ho + '|' + h.ym] = h.u; });
+    var mult = mtrNum(C.mult); if (mult == null || mult <= 0) mult = 3;
+    var warn = [], add = [];
+    rows.forEach(function (r) {
+      var ho = String(r[iHo]).replace(/\D/g, ''), prv = iPrev >= 0 ? mtrNum(r[iPrev]) : null, cur = iCur >= 0 ? mtrNum(r[iCur]) : null;
+      var u = iUse >= 0 ? mtrNum(r[iUse]) : (prv != null && cur != null ? cur - prv : null);
+      if (prv != null && cur != null && cur < prv) warn.push(ho + '호 지침 역행(전월 ' + prv + ' > 당월 ' + cur + ') - 계량기 교체·검침 오류 확인');
+      else if (u != null && prv != null && cur != null && Math.abs(cur - prv - u) > 0.5) warn.push(ho + '호 사용량 불일치(당월-전월=' + (cur - prv) + ', 사용량 ' + u + ')');
+      if (u != null && u === 0 && !off) warn.push(ho + '호 사용 0 - 공실이면 정상, 아니면 계량기 확인');
+      var ps = [], ly = (now.getFullYear() - 1) + ym.slice(4);
+      if (seasonal) { if ((ho + '|' + ly) in past) ps = [past[ho + '|' + ly]]; }
+      else ps = Object.keys(past).filter(function (x) { return x.indexOf(ho + '|') === 0; }).sort().slice(-3).map(function (x) { return past[x]; });
+      ps = ps.filter(function (x) { return x > 0; });
+      if (ps.length >= (seasonal ? 1 : 2) && u != null && u > 0) { var avg = ps.reduce(function (s, x) { return s + x; }, 0) / ps.length; if (u > avg * mult && u - avg > 5) warn.push(ho + '호 급증(' + (seasonal ? '작년 같은 달' : '최근 평균') + ' ' + Math.round(avg * 10) / 10 + ' → ' + u + ') - 누수·계량기 확인'); }
+      if (u != null) add.push({ ym: ym, kind: kind, ho: ho, u: u });
+    });
+    var stem = name.replace(/\.[^.]+$/, ''); if (String(C.name || '').trim()) stem = String(C.name).split('{종류}').join(kind).split('{월}').join(ym.replace('-', ''));
+    return { ok: true, table: table, warn: warn, rows: rows.length, kind: kind, stem: stem, add: add, ym: ym };
+  }
+  var MTR_CRC = null;
+  function mtrCrc(u) { if (!MTR_CRC) { MTR_CRC = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; MTR_CRC[n] = c >>> 0; } } var x = 0xFFFFFFFF; for (var i = 0; i < u.length; i++) x = MTR_CRC[(x ^ u[i]) & 255] ^ (x >>> 8); return (x ^ 0xFFFFFFFF) >>> 0; }
+  function mtrZip(parts) {
+    var te = new TextEncoder(), L = [], C = [], off = 0, w16 = function (a, v) { a.push(v & 255, (v >>> 8) & 255); }, w32 = function (a, v) { a.push(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255); };
+    parts.forEach(function (p) {
+      var nm = te.encode(p[0]), d = te.encode(p[1]), crc = mtrCrc(d), h = [];
+      w32(h, 0x04034b50); w16(h, 20); w16(h, 0x0800); w16(h, 0); w16(h, 0); w16(h, 0x21); w32(h, crc); w32(h, d.length); w32(h, d.length); w16(h, nm.length); w16(h, 0);
+      L.push(new Uint8Array(h), nm, d);
+      var c = []; w32(c, 0x02014b50); w16(c, 20); w16(c, 20); w16(c, 0x0800); w16(c, 0); w16(c, 0); w16(c, 0x21); w32(c, crc); w32(c, d.length); w32(c, d.length); w16(c, nm.length); w16(c, 0); w16(c, 0); w16(c, 0); w16(c, 0); w32(c, 0); w32(c, off);
+      C.push(new Uint8Array(c), nm); off += h.length + nm.length + d.length;
+    });
+    var cl = C.reduce(function (s, x) { return s + x.length; }, 0), e = []; w32(e, 0x06054b50); w16(e, 0); w16(e, 0); w16(e, parts.length); w16(e, parts.length); w32(e, cl); w32(e, off); w16(e, 0);
+    return new Blob(L.concat(C, [new Uint8Array(e)]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  function mtrXlsx(table) {
+    var xe = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }, cn = function (n) { var s = ''; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+    var sb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+    table.forEach(function (line, i) { sb += '<row r="' + (i + 1) + '">'; line.forEach(function (v, j) { v = String(v); if (v === '') return; var ref = cn(j + 1) + (i + 1); sb += i > 0 && /^-?\d+(\.\d+)?$/.test(v) ? '<c r="' + ref + '"><v>' + v + '</v></c>' : '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xe(v) + '</t></is></c>'; }); sb += '</row>'; });
+    sb += '</sheetData></worksheet>';
+    var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    return mtrZip([['[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+      ['_rels/.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', X + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+      ['xl/worksheets/sheet1.xml', sb]]);
+  }
+  function mtrSave(name, blob) {
+    var A = W.FacAndroid;
+    if (A && typeof A.saveFile === 'function') return blob.arrayBuffer().then(function (ab) { var u = new Uint8Array(ab), s = ''; for (var i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); try { return A.saveFile(name, blob.type, btoa(s)) ? 'app' : ''; } catch (e) { return ''; } });
+    var url = URL.createObjectURL(blob), a = D.createElement('a'); a.href = url; a.download = name.replace(/[\\/:*?"<>|]/g, '_'); a.rel = 'noopener'; a.style.display = 'none'; D.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+    return Promise.resolve('web');
+  }
+  function mtrOpen() {
+    css(); only(); var ov = D.createElement('div'); ov.className = 'sb-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '검침 파일 바꾸기');
+    var C = mtrCfg();
+    ov.innerHTML = '<div class="sb-sh"><h2>검침 파일 바꾸기</h2><p class="sb-hp">원격검침 엑셀(xlsx)을 넣으면 관리 프로그램(XpERP 등)에 올릴 파일로 바꿔요. 이름 같은 칸을 빼고, 누적값과 기준값 자리를 바꾸고, 공용·합계 줄을 빼요. 지침 역행·사용량 불일치·사용 0·급증은 확인할 점으로 알려 드려요. 파일은 이 기기 안에서만 바꿔요.</p>' +
+      '<label class="sb-lb" for="mtr-f">원격검침 엑셀</label><input class="sb-in" id="mtr-f" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">' +
+      '<details style="margin-top:10px"><summary class="sb-lb" style="cursor:pointer">바꾸는 규칙 (우리 프로그램에 맞게 고치기)</summary>' +
+      [['del', '뺄 칸(쉼표로)'], ['swap', '자리 바꿀 두 칸(쉼표로)'], ['ex', '뺄 줄(이 글이 있으면)'], ['name', '파일 이름({종류} {월} 쓸 수 있음, 비우면 원래 이름)'], ['mult', '급증으로 볼 배수']].map(function (x) { return '<label class="sb-lb" for="mtr-' + x[0] + '">' + esc(x[1]) + '</label><input class="sb-in" id="mtr-' + x[0] + '" value="' + esc(C[x[0]]) + '" autocomplete="off">'; }).join('') +
+      '<div class="sb-bt" style="margin-top:8px"><button type="button" data-a="def">처음 규칙으로</button></div></details>' +
+      '<div class="sb-bt" style="margin-top:12px"><button type="button" class="p" data-a="go">바꾸기</button><button type="button" data-a="later">닫기</button></div><div class="sb-out" aria-live="polite"></div></div>';
+    D.body.appendChild(ov);
+    var close = function () { ov.remove(); }, out = ov.querySelector('.sb-out'), q = function (s) { return ov.querySelector(s); };
+    ov.onclick = function (e) { if (e.target === ov) close(); }; q('[data-a=later]').onclick = close;
+    q('[data-a=def]').onclick = function () { Object.keys(MTR_DEF).forEach(function (k) { q('#mtr-' + k).value = MTR_DEF[k]; }); try { lss(MTRK, null); } catch (e) {} };
+    q('[data-a=go]').onclick = function () {
+      var f = q('#mtr-f').files && q('#mtr-f').files[0]; if (!f) { out.innerHTML = '<p class="sb-hp" role="alert">엑셀 파일을 골라 주세요.</p>'; return; }
+      if (f.size > 20 * 1024 * 1024) { out.innerHTML = '<p class="sb-hp" role="alert">20MB 넘는 파일은 못 바꿔요.</p>'; return; }
+      var c2 = {}; Object.keys(MTR_DEF).forEach(function (k) { c2[k] = q('#mtr-' + k).value.trim(); }); try { lss(MTRK, c2); } catch (e) {}
+      out.innerHTML = '<p class="sb-hp">바꾸는 중이에요</p>'; var btn = q('[data-a=go]'); btn.disabled = true;
+      f.arrayBuffer().then(mtrRead).then(function (v) {
+        var H = lsg(MTRH) || [], r = mtrConvert(v, f.name, mtrCfg(), new Date(), H); btn.disabled = false;
+        if (!r.ok) { out.innerHTML = '<p class="sb-hp" role="alert">' + esc(r.why) + '</p>'; return; }
+        var keep = H.filter(function (h) { return !(h.ym === r.ym && h.kind === r.kind && r.add.some(function (a) { return a.ho === h.ho; })); }).concat(r.add), cut = (function () { var d = new Date(); d.setMonth(d.getMonth() - 24); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); })();
+        try { lss(MTRH, keep.filter(function (h) { return h.ym >= cut; }).slice(-6000)); } catch (e) {}
+        var xn = r.stem + '.xlsx', wn = r.stem + ' 확인할 점.txt';
+        out.innerHTML = '<p class="sb-hp"><b>' + esc(r.kind) + '</b> · 세대 ' + r.rows + '줄 · 확인할 점 ' + r.warn.length + '개</p>' +
+          (r.warn.length ? '<table class="sb-tb sb-tw">' + r.warn.slice(0, 30).map(function (w) { return '<tr><td>' + esc(w) + '</td></tr>'; }).join('') + '</table>' + (r.warn.length > 30 ? '<p class="sb-hp">' + (r.warn.length - 30) + '개 더 있어요 · 글 파일에 모두 있어요.</p>' : '') : '') +
+          '<div class="sb-bt" style="margin-top:10px"><button type="button" class="p" data-a="x">올릴 파일 받기</button>' + (r.warn.length ? '<button type="button" data-a="w">확인할 점 받기</button>' : '') + '</div>';
+        out.querySelector('[data-a=x]').onclick = function () { mtrSave(xn, mtrXlsx(r.table)).then(function (k) { (typeof W.toast === 'function' ? W.toast : function () {})(k === 'app' ? '다운로드 › 시설ERP 폴더에 넣었어요' : '내려받았어요 · ' + xn); }); };
+        var wb = out.querySelector('[data-a=w]'); if (wb) wb.onclick = function () { mtrSave(wn, new Blob(['\ufeff' + ['검침 변환: ' + f.name + ' -> ' + xn, '종류 ' + r.kind + ' · 세대 ' + r.rows + '줄 · 확인할 점 ' + r.warn.length + '개', ''].concat(r.warn).join('\r\n')], { type: 'text/plain' })); };
+      }, function (e) { btn.disabled = false; out.innerHTML = '<p class="sb-hp" role="alert">' + esc(String(e && e.message || '엑셀을 읽지 못했어요')) + '</p>'; });
+    };
+  }
+  W.__MTRX = { open: mtrOpen, convert: mtrConvert, read: mtrRead, xlsx: mtrXlsx };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 })();

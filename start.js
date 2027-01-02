@@ -66,7 +66,7 @@
 
 
 
-  var SOON_DEF = [['검침값 내보내기', '관리 프로그램(XpERP 등) 양식으로'], ['PC로 잠깐 보내기', '폰 자료를 사무실 PC에서 열어 출력'], ['공동주택관리법 정기 업무 달력', '법에 정한 주기 업무를 달력에'], ['점검표 틀 · 공문 작성 · 수리 보고서', '자주 쓰는 서류를 틀로']];
+  var SOON_DEF = [['PC로 잠깐 보내기', '폰 자료를 사무실 PC에서 열어 출력'], ['공동주택관리법 정기 업무 달력', '법에 정한 주기 업무를 달력에'], ['점검표 틀 · 공문 작성 · 수리 보고서', '자주 쓰는 서류를 틀로']];
   var STORE_DEF = { play: { note: '준비 중 · 출시 예정', url: '' }, ios: { note: '준비 중 · 일정 미정', url: '' } };
   var STORE_OK = { play: /^https:\/\/play\.google\.com\/store\/apps\/details\?id=[\w.]+$/, ios: /^https:\/\/apps\.apple\.com\/[\w\/-]+$/ };
   function storeNote() {
